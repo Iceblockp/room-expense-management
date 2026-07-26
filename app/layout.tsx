@@ -19,16 +19,10 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en">
-      <head>
-        <style>{`
-html {
-  font-family: ${GeistSans.style.fontFamily};
-  --font-sans: ${GeistSans.variable};
-  --font-mono: ${GeistMono.variable};
-}
-        `}</style>
-      </head>
+    // next/font's own classes, rather than an inline <style> block: React escapes
+    // the quotes in a font-family when server-rendering style text, so the markup
+    // never matched what the browser parsed and hydration failed on every page.
+    <html lang="en" className={`${GeistSans.className} ${GeistSans.variable} ${GeistMono.variable}`}>
       <body>
         <QueryProvider>
           <AuthProvider>
