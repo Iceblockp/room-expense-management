@@ -8,6 +8,16 @@ import { SettlementList } from "@/components/settlement-list"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Alert, AlertDescription } from "@/components/ui/alert"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog"
 import { CreditCard, Users, Banknote, AlertTriangle, CheckCircle } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 import { apiClient } from "@/lib/api-client"
@@ -56,6 +66,8 @@ export default function SettlementsPage() {
   const [settlements, setSettlements] = useState<Settlement[]>([])
   const [isLoading, setIsLoading] = useState(false)
   const [isGenerating, setIsGenerating] = useState(false)
+  const [isClearing, setIsClearing] = useState(false)
+  const [showClearDialog, setShowClearDialog] = useState(false)
   const { toast } = useToast()
 
   useEffect(() => {
@@ -121,6 +133,35 @@ export default function SettlementsPage() {
     }
   }
 
+  const clearRound = async () => {
+    if (!selectedRoomId) return
+
+    setIsClearing(true)
+    try {
+      const data = await apiClient.clearRound(selectedRoomId)
+
+      setShowClearDialog(false)
+      await fetchSettlements()
+      toast({
+        title: "Round cleared",
+        description:
+          data.settlementsConfirmed > 0
+            ? `${data.settlementsConfirmed} outstanding settlement${
+                data.settlementsConfirmed === 1 ? "" : "s"
+              } confirmed. A new round is now open.`
+            : "A new round is now open.",
+      })
+    } catch (error: any) {
+      toast({
+        title: "Error",
+        description: error.response?.data?.message || "Failed to clear the round",
+        variant: "destructive",
+      })
+    } finally {
+      setIsClearing(false)
+    }
+  }
+
   const handleSettlementUpdated = () => {
     fetchSettlements()
   }
@@ -161,10 +202,17 @@ export default function SettlementsPage() {
                       <h1 className="text-2xl font-bold">Settlements</h1>
                       <p className="text-muted-foreground">{roomData?.name} • Current Round</p>
                     </div>
-                    {isAdmin && settlements.length === 0 && (
-                      <Button onClick={generateSettlements} disabled={isGenerating}>
-                        {isGenerating ? "Generating..." : "Generate Settlements"}
-                      </Button>
+                    {isAdmin && (
+                      <div className="flex gap-2">
+                        {settlements.length === 0 && (
+                          <Button onClick={generateSettlements} disabled={isGenerating}>
+                            {isGenerating ? "Generating..." : "Generate Settlements"}
+                          </Button>
+                        )}
+                        <Button variant="outline" onClick={() => setShowClearDialog(true)} disabled={isClearing}>
+                          {isClearing ? "Clearing..." : "Confirm All & Start New Round"}
+                        </Button>
+                      </div>
                     )}
                   </div>
 
@@ -268,6 +316,12 @@ export default function SettlementsPage() {
                         <p>
                           4. Once all settlements are confirmed, the round will be cleared and a new one will start.
                         </p>
+                        {isAdmin && (
+                          <p>
+                            5. As an admin you can also use <strong>Confirm All &amp; Start New Round</strong> to close
+                            the round straight away, whether or not everyone has confirmed.
+                          </p>
+                        )}
                       </CardContent>
                     </Card>
                   )}
@@ -277,6 +331,37 @@ export default function SettlementsPage() {
           </div>
         </div>
       </div>
+
+      <AlertDialog open={showClearDialog} onOpenChange={setShowClearDialog}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Confirm all and start a new round?</AlertDialogTitle>
+            <AlertDialogDescription>
+              {pendingSettlements.length > 0 ? (
+                <>
+                  {pendingSettlements.length} settlement{pendingSettlements.length === 1 ? "" : "s"} totaling{" "}
+                  {formatMMK(totalPendingAmount)} {pendingSettlements.length === 1 ? "has" : "have"} not been confirmed
+                  yet. {pendingSettlements.length === 1 ? "It" : "They"} will be marked as confirmed.
+                </>
+              ) : settlements.length > 0 ? (
+                <>All settlements are already confirmed.</>
+              ) : (
+                <>
+                  No settlements have been generated for this round. Its expenses will be closed off without anyone
+                  being asked to pay.
+                </>
+              )}{" "}
+              The current round will be moved to history and a new empty round will start. This cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isClearing}>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={(e) => { e.preventDefault(); clearRound() }} disabled={isClearing}>
+              {isClearing ? "Clearing..." : "Confirm All & Start New Round"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </AuthGuard>
   )
 }

@@ -93,7 +93,7 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     const user = await requireAuth()
-    const { roomId } = await request.json()
+    const { roomId, action } = await request.json()
 
     if (!roomId) {
       return NextResponse.json({ message: "Room ID is required" }, { status: 400 })
@@ -104,6 +104,39 @@ export async function POST(request: NextRequest) {
     // Only admins can start new rounds
     if (membership.role !== "ADMIN") {
       return NextResponse.json({ message: "Only room admins can start new rounds" }, { status: 403 })
+    }
+
+    // Closing the round out: normally a round clears itself once everyone has
+    // confirmed their settlement, but an admin can force it through when people
+    // have settled up in person and won't get round to pressing the buttons.
+    if (action === "clear") {
+      const openRound = await prisma.round.findFirst({
+        where: { roomId, status: "OPEN" },
+      })
+
+      if (!openRound) {
+        return NextResponse.json({ message: "There is no open round to clear" }, { status: 400 })
+      }
+
+      const [confirmed, , newRound] = await prisma.$transaction([
+        prisma.settlement.updateMany({
+          where: { roomId, roundId: openRound.id, status: { not: "CONFIRMED" } },
+          data: { status: "CONFIRMED" },
+        }),
+        prisma.round.update({
+          where: { id: openRound.id },
+          data: { status: "CLEARED", clearedAt: new Date() },
+        }),
+        prisma.round.create({
+          data: { roomId, status: "OPEN" },
+        }),
+      ])
+
+      return NextResponse.json({
+        round: newRound,
+        clearedRoundId: openRound.id,
+        settlementsConfirmed: confirmed.count,
+      })
     }
 
     // Check if there's already an open round
