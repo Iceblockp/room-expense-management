@@ -2,7 +2,7 @@
 
 import type React from "react"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -20,6 +20,7 @@ import { Plus } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 import { apiClient } from "@/lib/api-client"
 import { useAuth } from "@/components/auth-provider"
+import { ParticipantPicker } from "@/components/participant-picker"
 
 interface Member {
   id: string
@@ -43,8 +44,14 @@ export function ExpenseForm({ roomId, members, onExpenseAdded }: ExpenseFormProp
   const [amount, setAmount] = useState("")
   const [payerId, setPayerId] = useState("")
   const [notes, setNotes] = useState("")
+  const [participantIds, setParticipantIds] = useState<string[]>([])
   const [isLoading, setIsLoading] = useState(false)
   const { toast } = useToast()
+
+  // Default to the whole room, and pick up anyone who joins while the page is open
+  useEffect(() => {
+    setParticipantIds(members.map((member) => member.user.id))
+  }, [members])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -53,6 +60,15 @@ export function ExpenseForm({ roomId, members, onExpenseAdded }: ExpenseFormProp
       toast({
         title: "Error",
         description: "Please fill in all required fields",
+        variant: "destructive",
+      })
+      return
+    }
+
+    if (participantIds.length === 0) {
+      toast({
+        title: "Error",
+        description: "Select at least one person to share this expense",
         variant: "destructive",
       })
       return
@@ -76,12 +92,14 @@ export function ExpenseForm({ roomId, members, onExpenseAdded }: ExpenseFormProp
         amount: amountNum,
         payerId: payerId || undefined,
         notes: notes.trim() || undefined,
+        participantIds,
       })
 
       setTitle("")
       setAmount("")
       setPayerId("")
       setNotes("")
+      setParticipantIds(members.map((member) => member.user.id))
       setIsOpen(false)
       onExpenseAdded()
       toast({
@@ -155,6 +173,15 @@ export function ExpenseForm({ roomId, members, onExpenseAdded }: ExpenseFormProp
               </SelectContent>
             </Select>
           </div>
+
+          <ParticipantPicker
+            members={members}
+            selectedIds={participantIds}
+            onChange={setParticipantIds}
+            amount={Number.parseFloat(amount) || 0}
+            currentUserId={user?.id}
+            idPrefix="add-expense"
+          />
 
           <div className="space-y-2">
             <Label htmlFor="notes">Notes (Optional)</Label>

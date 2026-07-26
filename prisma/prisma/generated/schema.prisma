@@ -19,10 +19,11 @@ model User {
   image     String?
   createdAt DateTime @default(now())
 
-  memberships     Membership[]
-  expenses        Expense[]
-  settlementsFrom Settlement[] @relation("SettlementFromUser")
-  settlementsTo   Settlement[] @relation("SettlementToUser")
+  memberships           Membership[]
+  expenses              Expense[]
+  expenseParticipations ExpenseParticipant[]
+  settlementsFrom       Settlement[]         @relation("SettlementFromUser")
+  settlementsTo         Settlement[]         @relation("SettlementToUser")
 
   @@map("users")
 }
@@ -83,7 +84,25 @@ model Expense {
   round Round @relation(fields: [roundId], references: [id], onDelete: Cascade)
   payer User  @relation(fields: [payerId], references: [id], onDelete: Cascade)
 
+  participants ExpenseParticipant[]
+
   @@map("expenses")
+}
+
+// Who an expense is shared between. Rows are explicit rather than implied by
+// current room membership, so an expense keeps its original split when someone
+// joins or leaves the room later.
+model ExpenseParticipant {
+  id        String @id @default(cuid())
+  expenseId String
+  userId    String
+
+  expense Expense @relation(fields: [expenseId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([expenseId, userId])
+  @@index([userId])
+  @@map("expense_participants")
 }
 
 model Settlement {

@@ -35,6 +35,18 @@ export async function GET(request: NextRequest) {
                 image: true,
               },
             },
+            participants: {
+              select: {
+                user: {
+                  select: {
+                    id: true,
+                    name: true,
+                    email: true,
+                    image: true,
+                  },
+                },
+              },
+            },
           },
         },
         settlements: {

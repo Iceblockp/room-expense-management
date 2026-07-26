@@ -1,11 +1,12 @@
 import { prisma } from "./prisma"
 import { Decimal } from "@prisma/client/runtime/library"
+import { splitEqually } from "./split-utils"
 
 export async function calculateSettlements(roomId: string, roundId: string) {
-  // Get all expenses for this round
+  // Get all expenses for this round, with who each one is shared between
   const expenses = await prisma.expense.findMany({
     where: { roomId, roundId },
-    include: { payer: true },
+    include: { participants: { select: { userId: true } } },
   })
 
   // Get all room members
@@ -16,24 +17,32 @@ export async function calculateSettlements(roomId: string, roundId: string) {
 
   if (memberships.length === 0) return []
 
-  // Calculate total expenses
-  const totalAmount = expenses.reduce((sum, expense) => sum.add(expense.amount), new Decimal(0))
-
-  // Calculate fair share per person
-  const fairShare = totalAmount.div(memberships.length)
-
   // Calculate each person's balance (what they paid - what they owe)
   const balances = new Map<string, Decimal>()
 
-  // Initialize all members with negative fair share (what they owe)
+  // Everyone starts square; each expense then moves only the people it involves
   memberships.forEach((membership) => {
-    balances.set(membership.userId, fairShare.neg())
+    balances.set(membership.userId, new Decimal(0))
   })
 
-  // Add what each person paid
+  const adjust = (userId: string, delta: Decimal) => {
+    balances.set(userId, (balances.get(userId) || new Decimal(0)).add(delta))
+  }
+
   expenses.forEach((expense) => {
-    const currentBalance = balances.get(expense.payerId) || new Decimal(0)
-    balances.set(expense.payerId, currentBalance.add(expense.amount))
+    // Every expense should have participants, but fall back to the whole room
+    // rather than dropping the amount out of the round entirely.
+    const participantIds =
+      expense.participants.length > 0
+        ? expense.participants.map((participant) => participant.userId)
+        : memberships.map((membership) => membership.userId)
+
+    // The payer fronted the whole amount, whether or not they shared in it
+    adjust(expense.payerId, expense.amount)
+
+    splitEqually(expense.amount, participantIds).forEach((share, userId) => {
+      adjust(userId, share.neg())
+    })
   })
 
   // Generate settlements

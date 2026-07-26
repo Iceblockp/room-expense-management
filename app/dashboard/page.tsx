@@ -12,7 +12,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Users, Receipt, Banknote, AlertTriangle } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 import { apiClient } from "@/lib/api-client"
-import { formatMMK } from "@/lib/utils"
+import { formatMMK, splitEquallyNumber } from "@/lib/utils"
 
 interface Membership {
   id: string
@@ -35,6 +35,14 @@ interface Expense {
     email: string
     image?: string
   }
+  participants?: Array<{
+    user: {
+      id: string
+      name: string
+      email: string
+      image?: string
+    }
+  }>
   createdAt: string
 }
 
@@ -96,19 +104,30 @@ export default function DashboardPage() {
       return
     }
 
+    // Mirrors calculateSettlements in lib/settlement-utils.ts: each expense only
+    // moves the people it was shared between, not the whole room.
     const currentRound = room.rounds[0]
-    const totalExpenses = currentRound.expenses.reduce((sum, expense) => sum + Number.parseFloat(expense.amount), 0)
-    const fairShare = totalExpenses / room.memberships.length
+    const memberIds = room.memberships.map((membership) => membership.user.id)
     const newBalances: Record<string, number> = {}
 
-    // Initialize all members with negative fair share (what they owe)
-    room.memberships.forEach((membership) => {
-      newBalances[membership.user.id] = -fairShare
+    // Everyone starts square
+    memberIds.forEach((userId) => {
+      newBalances[userId] = 0
     })
 
-    // Add what each person paid
     currentRound.expenses.forEach((expense) => {
-      newBalances[expense.payer.id] += Number.parseFloat(expense.amount)
+      const amount = Number.parseFloat(expense.amount)
+      // Expenses predating selectable splits were shared by the whole room
+      const participantIds = expense.participants?.length
+        ? expense.participants.map((participant) => participant.user.id)
+        : memberIds
+
+      // The payer fronted the whole amount, whether or not they shared in it
+      newBalances[expense.payer.id] = (newBalances[expense.payer.id] ?? 0) + amount
+
+      Object.entries(splitEquallyNumber(amount, participantIds)).forEach(([userId, share]) => {
+        newBalances[userId] = (newBalances[userId] ?? 0) - share
+      })
     })
 
     setBalances(newBalances)

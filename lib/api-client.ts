@@ -93,6 +93,8 @@ class ApiClient {
     amount: number
     payerId: string
     notes?: string
+    // Who shares the cost. Omit for everyone in the room.
+    participantIds?: string[]
   }) {
     const response = await this.client.post("/expenses", data)
     return response.data
@@ -105,6 +107,8 @@ class ApiClient {
       amount: number
       payerId: string
       notes?: string
+      // Omit to leave the existing split alone.
+      participantIds?: string[]
     },
   ) {
     const response = await this.client.put(`/expenses/${expenseId}`, data)

@@ -10,7 +10,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Receipt, Users, Banknote } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 import { apiClient } from "@/lib/api-client"
-import { formatMMK } from "@/lib/utils"
+import { useAuth } from "@/components/auth-provider"
+import { formatMMK, splitEquallyNumber } from "@/lib/utils"
 
 interface Expense {
   id: string
@@ -25,6 +26,14 @@ interface Expense {
     email: string
     image?: string
   }
+  participants?: Array<{
+    user: {
+      id: string
+      name: string
+      email: string
+      image?: string
+    }
+  }>
 }
 
 interface Member {
@@ -48,6 +57,7 @@ export default function ExpensesPage() {
   const [expenses, setExpenses] = useState<Expense[]>([])
   const [isLoading, setIsLoading] = useState(false)
   const { toast } = useToast()
+  const { user } = useAuth()
 
   useEffect(() => {
     if (selectedRoomId) {
@@ -94,7 +104,18 @@ export default function ExpensesPage() {
   }
 
   const totalAmount = expenses.reduce((sum, expense) => sum + Number.parseFloat(expense.amount), 0)
-  const averagePerPerson = roomData ? totalAmount / roomData.memberships.length : 0
+
+  // Now that expenses can be shared by a subset, a room-wide average is
+  // meaningless — add up what this user actually owes across the round instead.
+  const yourShare = expenses.reduce((sum, expense) => {
+    if (!user || !roomData) return sum
+
+    const participantIds = expense.participants?.length
+      ? expense.participants.map((participant) => participant.user.id)
+      : roomData.memberships.map((membership) => membership.user.id)
+
+    return sum + (splitEquallyNumber(Number.parseFloat(expense.amount), participantIds)[user.id] ?? 0)
+  }, 0)
 
   return (
     <AuthGuard>
@@ -160,11 +181,11 @@ export default function ExpensesPage() {
 
                     <Card>
                       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Average Per Person</CardTitle>
+                        <CardTitle className="text-sm font-medium">Your Share</CardTitle>
                         <Users className="h-4 w-4 text-muted-foreground" />
                       </CardHeader>
                       <CardContent>
-                        <div className="text-2xl font-bold">{formatMMK(averagePerPerson)}</div>
+                        <div className="text-2xl font-bold">{formatMMK(yourShare)}</div>
                       </CardContent>
                     </Card>
                   </div>

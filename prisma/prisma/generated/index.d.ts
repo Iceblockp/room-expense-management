@@ -39,6 +39,11 @@ export type Round = $Result.DefaultSelection<Prisma.$RoundPayload>
  */
 export type Expense = $Result.DefaultSelection<Prisma.$ExpensePayload>
 /**
+ * Model ExpenseParticipant
+ * 
+ */
+export type ExpenseParticipant = $Result.DefaultSelection<Prisma.$ExpenseParticipantPayload>
+/**
  * Model Settlement
  * 
  */
@@ -253,6 +258,16 @@ export class PrismaClient<
     * ```
     */
   get expense(): Prisma.ExpenseDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.expenseParticipant`: Exposes CRUD operations for the **ExpenseParticipant** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more ExpenseParticipants
+    * const expenseParticipants = await prisma.expenseParticipant.findMany()
+    * ```
+    */
+  get expenseParticipant(): Prisma.ExpenseParticipantDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.settlement`: Exposes CRUD operations for the **Settlement** model.
@@ -708,6 +723,7 @@ export namespace Prisma {
     Membership: 'Membership',
     Round: 'Round',
     Expense: 'Expense',
+    ExpenseParticipant: 'ExpenseParticipant',
     Settlement: 'Settlement'
   };
 
@@ -727,7 +743,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "room" | "membership" | "round" | "expense" | "settlement"
+      modelProps: "user" | "room" | "membership" | "round" | "expense" | "expenseParticipant" | "settlement"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -1101,6 +1117,80 @@ export namespace Prisma {
           }
         }
       }
+      ExpenseParticipant: {
+        payload: Prisma.$ExpenseParticipantPayload<ExtArgs>
+        fields: Prisma.ExpenseParticipantFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.ExpenseParticipantFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ExpenseParticipantPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.ExpenseParticipantFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ExpenseParticipantPayload>
+          }
+          findFirst: {
+            args: Prisma.ExpenseParticipantFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ExpenseParticipantPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.ExpenseParticipantFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ExpenseParticipantPayload>
+          }
+          findMany: {
+            args: Prisma.ExpenseParticipantFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ExpenseParticipantPayload>[]
+          }
+          create: {
+            args: Prisma.ExpenseParticipantCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ExpenseParticipantPayload>
+          }
+          createMany: {
+            args: Prisma.ExpenseParticipantCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.ExpenseParticipantCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ExpenseParticipantPayload>[]
+          }
+          delete: {
+            args: Prisma.ExpenseParticipantDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ExpenseParticipantPayload>
+          }
+          update: {
+            args: Prisma.ExpenseParticipantUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ExpenseParticipantPayload>
+          }
+          deleteMany: {
+            args: Prisma.ExpenseParticipantDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.ExpenseParticipantUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.ExpenseParticipantUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ExpenseParticipantPayload>[]
+          }
+          upsert: {
+            args: Prisma.ExpenseParticipantUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ExpenseParticipantPayload>
+          }
+          aggregate: {
+            args: Prisma.ExpenseParticipantAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateExpenseParticipant>
+          }
+          groupBy: {
+            args: Prisma.ExpenseParticipantGroupByArgs<ExtArgs>
+            result: $Utils.Optional<ExpenseParticipantGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.ExpenseParticipantCountArgs<ExtArgs>
+            result: $Utils.Optional<ExpenseParticipantCountAggregateOutputType> | number
+          }
+        }
+      }
       Settlement: {
         payload: Prisma.$SettlementPayload<ExtArgs>
         fields: Prisma.SettlementFieldRefs
@@ -1272,6 +1362,7 @@ export namespace Prisma {
     membership?: MembershipOmit
     round?: RoundOmit
     expense?: ExpenseOmit
+    expenseParticipant?: ExpenseParticipantOmit
     settlement?: SettlementOmit
   }
 
@@ -1355,6 +1446,7 @@ export namespace Prisma {
   export type UserCountOutputType = {
     memberships: number
     expenses: number
+    expenseParticipations: number
     settlementsFrom: number
     settlementsTo: number
   }
@@ -1362,6 +1454,7 @@ export namespace Prisma {
   export type UserCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     memberships?: boolean | UserCountOutputTypeCountMembershipsArgs
     expenses?: boolean | UserCountOutputTypeCountExpensesArgs
+    expenseParticipations?: boolean | UserCountOutputTypeCountExpenseParticipationsArgs
     settlementsFrom?: boolean | UserCountOutputTypeCountSettlementsFromArgs
     settlementsTo?: boolean | UserCountOutputTypeCountSettlementsToArgs
   }
@@ -1389,6 +1482,13 @@ export namespace Prisma {
    */
   export type UserCountOutputTypeCountExpensesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: ExpenseWhereInput
+  }
+
+  /**
+   * UserCountOutputType without action
+   */
+  export type UserCountOutputTypeCountExpenseParticipationsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: ExpenseParticipantWhereInput
   }
 
   /**
@@ -1501,6 +1601,37 @@ export namespace Prisma {
    */
   export type RoundCountOutputTypeCountSettlementsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: SettlementWhereInput
+  }
+
+
+  /**
+   * Count Type ExpenseCountOutputType
+   */
+
+  export type ExpenseCountOutputType = {
+    participants: number
+  }
+
+  export type ExpenseCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    participants?: boolean | ExpenseCountOutputTypeCountParticipantsArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * ExpenseCountOutputType without action
+   */
+  export type ExpenseCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ExpenseCountOutputType
+     */
+    select?: ExpenseCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * ExpenseCountOutputType without action
+   */
+  export type ExpenseCountOutputTypeCountParticipantsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: ExpenseParticipantWhereInput
   }
 
 
@@ -1682,6 +1813,7 @@ export namespace Prisma {
     createdAt?: boolean
     memberships?: boolean | User$membershipsArgs<ExtArgs>
     expenses?: boolean | User$expensesArgs<ExtArgs>
+    expenseParticipations?: boolean | User$expenseParticipationsArgs<ExtArgs>
     settlementsFrom?: boolean | User$settlementsFromArgs<ExtArgs>
     settlementsTo?: boolean | User$settlementsToArgs<ExtArgs>
     _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
@@ -1718,6 +1850,7 @@ export namespace Prisma {
   export type UserInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     memberships?: boolean | User$membershipsArgs<ExtArgs>
     expenses?: boolean | User$expensesArgs<ExtArgs>
+    expenseParticipations?: boolean | User$expenseParticipationsArgs<ExtArgs>
     settlementsFrom?: boolean | User$settlementsFromArgs<ExtArgs>
     settlementsTo?: boolean | User$settlementsToArgs<ExtArgs>
     _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
@@ -1730,6 +1863,7 @@ export namespace Prisma {
     objects: {
       memberships: Prisma.$MembershipPayload<ExtArgs>[]
       expenses: Prisma.$ExpensePayload<ExtArgs>[]
+      expenseParticipations: Prisma.$ExpenseParticipantPayload<ExtArgs>[]
       settlementsFrom: Prisma.$SettlementPayload<ExtArgs>[]
       settlementsTo: Prisma.$SettlementPayload<ExtArgs>[]
     }
@@ -2136,6 +2270,7 @@ export namespace Prisma {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     memberships<T extends User$membershipsArgs<ExtArgs> = {}>(args?: Subset<T, User$membershipsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$MembershipPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     expenses<T extends User$expensesArgs<ExtArgs> = {}>(args?: Subset<T, User$expensesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ExpensePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    expenseParticipations<T extends User$expenseParticipationsArgs<ExtArgs> = {}>(args?: Subset<T, User$expenseParticipationsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ExpenseParticipantPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     settlementsFrom<T extends User$settlementsFromArgs<ExtArgs> = {}>(args?: Subset<T, User$settlementsFromArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SettlementPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     settlementsTo<T extends User$settlementsToArgs<ExtArgs> = {}>(args?: Subset<T, User$settlementsToArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SettlementPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
@@ -2606,6 +2741,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: ExpenseScalarFieldEnum | ExpenseScalarFieldEnum[]
+  }
+
+  /**
+   * User.expenseParticipations
+   */
+  export type User$expenseParticipationsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ExpenseParticipant
+     */
+    select?: ExpenseParticipantSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ExpenseParticipant
+     */
+    omit?: ExpenseParticipantOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ExpenseParticipantInclude<ExtArgs> | null
+    where?: ExpenseParticipantWhereInput
+    orderBy?: ExpenseParticipantOrderByWithRelationInput | ExpenseParticipantOrderByWithRelationInput[]
+    cursor?: ExpenseParticipantWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: ExpenseParticipantScalarFieldEnum | ExpenseParticipantScalarFieldEnum[]
   }
 
   /**
@@ -6218,6 +6377,8 @@ export namespace Prisma {
     room?: boolean | RoomDefaultArgs<ExtArgs>
     round?: boolean | RoundDefaultArgs<ExtArgs>
     payer?: boolean | UserDefaultArgs<ExtArgs>
+    participants?: boolean | Expense$participantsArgs<ExtArgs>
+    _count?: boolean | ExpenseCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["expense"]>
 
   export type ExpenseSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -6267,6 +6428,8 @@ export namespace Prisma {
     room?: boolean | RoomDefaultArgs<ExtArgs>
     round?: boolean | RoundDefaultArgs<ExtArgs>
     payer?: boolean | UserDefaultArgs<ExtArgs>
+    participants?: boolean | Expense$participantsArgs<ExtArgs>
+    _count?: boolean | ExpenseCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type ExpenseIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     room?: boolean | RoomDefaultArgs<ExtArgs>
@@ -6285,6 +6448,7 @@ export namespace Prisma {
       room: Prisma.$RoomPayload<ExtArgs>
       round: Prisma.$RoundPayload<ExtArgs>
       payer: Prisma.$UserPayload<ExtArgs>
+      participants: Prisma.$ExpenseParticipantPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -6693,6 +6857,7 @@ export namespace Prisma {
     room<T extends RoomDefaultArgs<ExtArgs> = {}>(args?: Subset<T, RoomDefaultArgs<ExtArgs>>): Prisma__RoomClient<$Result.GetResult<Prisma.$RoomPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     round<T extends RoundDefaultArgs<ExtArgs> = {}>(args?: Subset<T, RoundDefaultArgs<ExtArgs>>): Prisma__RoundClient<$Result.GetResult<Prisma.$RoundPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     payer<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    participants<T extends Expense$participantsArgs<ExtArgs> = {}>(args?: Subset<T, Expense$participantsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ExpenseParticipantPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -7127,6 +7292,30 @@ export namespace Prisma {
   }
 
   /**
+   * Expense.participants
+   */
+  export type Expense$participantsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ExpenseParticipant
+     */
+    select?: ExpenseParticipantSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ExpenseParticipant
+     */
+    omit?: ExpenseParticipantOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ExpenseParticipantInclude<ExtArgs> | null
+    where?: ExpenseParticipantWhereInput
+    orderBy?: ExpenseParticipantOrderByWithRelationInput | ExpenseParticipantOrderByWithRelationInput[]
+    cursor?: ExpenseParticipantWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: ExpenseParticipantScalarFieldEnum | ExpenseParticipantScalarFieldEnum[]
+  }
+
+  /**
    * Expense without action
    */
   export type ExpenseDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -7142,6 +7331,1046 @@ export namespace Prisma {
      * Choose, which related nodes to fetch as well
      */
     include?: ExpenseInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model ExpenseParticipant
+   */
+
+  export type AggregateExpenseParticipant = {
+    _count: ExpenseParticipantCountAggregateOutputType | null
+    _min: ExpenseParticipantMinAggregateOutputType | null
+    _max: ExpenseParticipantMaxAggregateOutputType | null
+  }
+
+  export type ExpenseParticipantMinAggregateOutputType = {
+    id: string | null
+    expenseId: string | null
+    userId: string | null
+  }
+
+  export type ExpenseParticipantMaxAggregateOutputType = {
+    id: string | null
+    expenseId: string | null
+    userId: string | null
+  }
+
+  export type ExpenseParticipantCountAggregateOutputType = {
+    id: number
+    expenseId: number
+    userId: number
+    _all: number
+  }
+
+
+  export type ExpenseParticipantMinAggregateInputType = {
+    id?: true
+    expenseId?: true
+    userId?: true
+  }
+
+  export type ExpenseParticipantMaxAggregateInputType = {
+    id?: true
+    expenseId?: true
+    userId?: true
+  }
+
+  export type ExpenseParticipantCountAggregateInputType = {
+    id?: true
+    expenseId?: true
+    userId?: true
+    _all?: true
+  }
+
+  export type ExpenseParticipantAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which ExpenseParticipant to aggregate.
+     */
+    where?: ExpenseParticipantWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ExpenseParticipants to fetch.
+     */
+    orderBy?: ExpenseParticipantOrderByWithRelationInput | ExpenseParticipantOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: ExpenseParticipantWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ExpenseParticipants from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ExpenseParticipants.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned ExpenseParticipants
+    **/
+    _count?: true | ExpenseParticipantCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: ExpenseParticipantMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: ExpenseParticipantMaxAggregateInputType
+  }
+
+  export type GetExpenseParticipantAggregateType<T extends ExpenseParticipantAggregateArgs> = {
+        [P in keyof T & keyof AggregateExpenseParticipant]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateExpenseParticipant[P]>
+      : GetScalarType<T[P], AggregateExpenseParticipant[P]>
+  }
+
+
+
+
+  export type ExpenseParticipantGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: ExpenseParticipantWhereInput
+    orderBy?: ExpenseParticipantOrderByWithAggregationInput | ExpenseParticipantOrderByWithAggregationInput[]
+    by: ExpenseParticipantScalarFieldEnum[] | ExpenseParticipantScalarFieldEnum
+    having?: ExpenseParticipantScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: ExpenseParticipantCountAggregateInputType | true
+    _min?: ExpenseParticipantMinAggregateInputType
+    _max?: ExpenseParticipantMaxAggregateInputType
+  }
+
+  export type ExpenseParticipantGroupByOutputType = {
+    id: string
+    expenseId: string
+    userId: string
+    _count: ExpenseParticipantCountAggregateOutputType | null
+    _min: ExpenseParticipantMinAggregateOutputType | null
+    _max: ExpenseParticipantMaxAggregateOutputType | null
+  }
+
+  type GetExpenseParticipantGroupByPayload<T extends ExpenseParticipantGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<ExpenseParticipantGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof ExpenseParticipantGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], ExpenseParticipantGroupByOutputType[P]>
+            : GetScalarType<T[P], ExpenseParticipantGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type ExpenseParticipantSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    expenseId?: boolean
+    userId?: boolean
+    expense?: boolean | ExpenseDefaultArgs<ExtArgs>
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["expenseParticipant"]>
+
+  export type ExpenseParticipantSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    expenseId?: boolean
+    userId?: boolean
+    expense?: boolean | ExpenseDefaultArgs<ExtArgs>
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["expenseParticipant"]>
+
+  export type ExpenseParticipantSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    expenseId?: boolean
+    userId?: boolean
+    expense?: boolean | ExpenseDefaultArgs<ExtArgs>
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["expenseParticipant"]>
+
+  export type ExpenseParticipantSelectScalar = {
+    id?: boolean
+    expenseId?: boolean
+    userId?: boolean
+  }
+
+  export type ExpenseParticipantOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "expenseId" | "userId", ExtArgs["result"]["expenseParticipant"]>
+  export type ExpenseParticipantInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    expense?: boolean | ExpenseDefaultArgs<ExtArgs>
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }
+  export type ExpenseParticipantIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    expense?: boolean | ExpenseDefaultArgs<ExtArgs>
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }
+  export type ExpenseParticipantIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    expense?: boolean | ExpenseDefaultArgs<ExtArgs>
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }
+
+  export type $ExpenseParticipantPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "ExpenseParticipant"
+    objects: {
+      expense: Prisma.$ExpensePayload<ExtArgs>
+      user: Prisma.$UserPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      expenseId: string
+      userId: string
+    }, ExtArgs["result"]["expenseParticipant"]>
+    composites: {}
+  }
+
+  type ExpenseParticipantGetPayload<S extends boolean | null | undefined | ExpenseParticipantDefaultArgs> = $Result.GetResult<Prisma.$ExpenseParticipantPayload, S>
+
+  type ExpenseParticipantCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<ExpenseParticipantFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: ExpenseParticipantCountAggregateInputType | true
+    }
+
+  export interface ExpenseParticipantDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['ExpenseParticipant'], meta: { name: 'ExpenseParticipant' } }
+    /**
+     * Find zero or one ExpenseParticipant that matches the filter.
+     * @param {ExpenseParticipantFindUniqueArgs} args - Arguments to find a ExpenseParticipant
+     * @example
+     * // Get one ExpenseParticipant
+     * const expenseParticipant = await prisma.expenseParticipant.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends ExpenseParticipantFindUniqueArgs>(args: SelectSubset<T, ExpenseParticipantFindUniqueArgs<ExtArgs>>): Prisma__ExpenseParticipantClient<$Result.GetResult<Prisma.$ExpenseParticipantPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one ExpenseParticipant that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {ExpenseParticipantFindUniqueOrThrowArgs} args - Arguments to find a ExpenseParticipant
+     * @example
+     * // Get one ExpenseParticipant
+     * const expenseParticipant = await prisma.expenseParticipant.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends ExpenseParticipantFindUniqueOrThrowArgs>(args: SelectSubset<T, ExpenseParticipantFindUniqueOrThrowArgs<ExtArgs>>): Prisma__ExpenseParticipantClient<$Result.GetResult<Prisma.$ExpenseParticipantPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first ExpenseParticipant that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ExpenseParticipantFindFirstArgs} args - Arguments to find a ExpenseParticipant
+     * @example
+     * // Get one ExpenseParticipant
+     * const expenseParticipant = await prisma.expenseParticipant.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends ExpenseParticipantFindFirstArgs>(args?: SelectSubset<T, ExpenseParticipantFindFirstArgs<ExtArgs>>): Prisma__ExpenseParticipantClient<$Result.GetResult<Prisma.$ExpenseParticipantPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first ExpenseParticipant that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ExpenseParticipantFindFirstOrThrowArgs} args - Arguments to find a ExpenseParticipant
+     * @example
+     * // Get one ExpenseParticipant
+     * const expenseParticipant = await prisma.expenseParticipant.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends ExpenseParticipantFindFirstOrThrowArgs>(args?: SelectSubset<T, ExpenseParticipantFindFirstOrThrowArgs<ExtArgs>>): Prisma__ExpenseParticipantClient<$Result.GetResult<Prisma.$ExpenseParticipantPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more ExpenseParticipants that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ExpenseParticipantFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all ExpenseParticipants
+     * const expenseParticipants = await prisma.expenseParticipant.findMany()
+     * 
+     * // Get first 10 ExpenseParticipants
+     * const expenseParticipants = await prisma.expenseParticipant.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const expenseParticipantWithIdOnly = await prisma.expenseParticipant.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends ExpenseParticipantFindManyArgs>(args?: SelectSubset<T, ExpenseParticipantFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ExpenseParticipantPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a ExpenseParticipant.
+     * @param {ExpenseParticipantCreateArgs} args - Arguments to create a ExpenseParticipant.
+     * @example
+     * // Create one ExpenseParticipant
+     * const ExpenseParticipant = await prisma.expenseParticipant.create({
+     *   data: {
+     *     // ... data to create a ExpenseParticipant
+     *   }
+     * })
+     * 
+     */
+    create<T extends ExpenseParticipantCreateArgs>(args: SelectSubset<T, ExpenseParticipantCreateArgs<ExtArgs>>): Prisma__ExpenseParticipantClient<$Result.GetResult<Prisma.$ExpenseParticipantPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many ExpenseParticipants.
+     * @param {ExpenseParticipantCreateManyArgs} args - Arguments to create many ExpenseParticipants.
+     * @example
+     * // Create many ExpenseParticipants
+     * const expenseParticipant = await prisma.expenseParticipant.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends ExpenseParticipantCreateManyArgs>(args?: SelectSubset<T, ExpenseParticipantCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many ExpenseParticipants and returns the data saved in the database.
+     * @param {ExpenseParticipantCreateManyAndReturnArgs} args - Arguments to create many ExpenseParticipants.
+     * @example
+     * // Create many ExpenseParticipants
+     * const expenseParticipant = await prisma.expenseParticipant.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many ExpenseParticipants and only return the `id`
+     * const expenseParticipantWithIdOnly = await prisma.expenseParticipant.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends ExpenseParticipantCreateManyAndReturnArgs>(args?: SelectSubset<T, ExpenseParticipantCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ExpenseParticipantPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a ExpenseParticipant.
+     * @param {ExpenseParticipantDeleteArgs} args - Arguments to delete one ExpenseParticipant.
+     * @example
+     * // Delete one ExpenseParticipant
+     * const ExpenseParticipant = await prisma.expenseParticipant.delete({
+     *   where: {
+     *     // ... filter to delete one ExpenseParticipant
+     *   }
+     * })
+     * 
+     */
+    delete<T extends ExpenseParticipantDeleteArgs>(args: SelectSubset<T, ExpenseParticipantDeleteArgs<ExtArgs>>): Prisma__ExpenseParticipantClient<$Result.GetResult<Prisma.$ExpenseParticipantPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one ExpenseParticipant.
+     * @param {ExpenseParticipantUpdateArgs} args - Arguments to update one ExpenseParticipant.
+     * @example
+     * // Update one ExpenseParticipant
+     * const expenseParticipant = await prisma.expenseParticipant.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends ExpenseParticipantUpdateArgs>(args: SelectSubset<T, ExpenseParticipantUpdateArgs<ExtArgs>>): Prisma__ExpenseParticipantClient<$Result.GetResult<Prisma.$ExpenseParticipantPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more ExpenseParticipants.
+     * @param {ExpenseParticipantDeleteManyArgs} args - Arguments to filter ExpenseParticipants to delete.
+     * @example
+     * // Delete a few ExpenseParticipants
+     * const { count } = await prisma.expenseParticipant.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends ExpenseParticipantDeleteManyArgs>(args?: SelectSubset<T, ExpenseParticipantDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more ExpenseParticipants.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ExpenseParticipantUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many ExpenseParticipants
+     * const expenseParticipant = await prisma.expenseParticipant.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends ExpenseParticipantUpdateManyArgs>(args: SelectSubset<T, ExpenseParticipantUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more ExpenseParticipants and returns the data updated in the database.
+     * @param {ExpenseParticipantUpdateManyAndReturnArgs} args - Arguments to update many ExpenseParticipants.
+     * @example
+     * // Update many ExpenseParticipants
+     * const expenseParticipant = await prisma.expenseParticipant.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more ExpenseParticipants and only return the `id`
+     * const expenseParticipantWithIdOnly = await prisma.expenseParticipant.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends ExpenseParticipantUpdateManyAndReturnArgs>(args: SelectSubset<T, ExpenseParticipantUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ExpenseParticipantPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one ExpenseParticipant.
+     * @param {ExpenseParticipantUpsertArgs} args - Arguments to update or create a ExpenseParticipant.
+     * @example
+     * // Update or create a ExpenseParticipant
+     * const expenseParticipant = await prisma.expenseParticipant.upsert({
+     *   create: {
+     *     // ... data to create a ExpenseParticipant
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the ExpenseParticipant we want to update
+     *   }
+     * })
+     */
+    upsert<T extends ExpenseParticipantUpsertArgs>(args: SelectSubset<T, ExpenseParticipantUpsertArgs<ExtArgs>>): Prisma__ExpenseParticipantClient<$Result.GetResult<Prisma.$ExpenseParticipantPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of ExpenseParticipants.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ExpenseParticipantCountArgs} args - Arguments to filter ExpenseParticipants to count.
+     * @example
+     * // Count the number of ExpenseParticipants
+     * const count = await prisma.expenseParticipant.count({
+     *   where: {
+     *     // ... the filter for the ExpenseParticipants we want to count
+     *   }
+     * })
+    **/
+    count<T extends ExpenseParticipantCountArgs>(
+      args?: Subset<T, ExpenseParticipantCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], ExpenseParticipantCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a ExpenseParticipant.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ExpenseParticipantAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends ExpenseParticipantAggregateArgs>(args: Subset<T, ExpenseParticipantAggregateArgs>): Prisma.PrismaPromise<GetExpenseParticipantAggregateType<T>>
+
+    /**
+     * Group by ExpenseParticipant.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ExpenseParticipantGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends ExpenseParticipantGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: ExpenseParticipantGroupByArgs['orderBy'] }
+        : { orderBy?: ExpenseParticipantGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, ExpenseParticipantGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetExpenseParticipantGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the ExpenseParticipant model
+   */
+  readonly fields: ExpenseParticipantFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for ExpenseParticipant.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__ExpenseParticipantClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    expense<T extends ExpenseDefaultArgs<ExtArgs> = {}>(args?: Subset<T, ExpenseDefaultArgs<ExtArgs>>): Prisma__ExpenseClient<$Result.GetResult<Prisma.$ExpensePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    user<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the ExpenseParticipant model
+   */
+  interface ExpenseParticipantFieldRefs {
+    readonly id: FieldRef<"ExpenseParticipant", 'String'>
+    readonly expenseId: FieldRef<"ExpenseParticipant", 'String'>
+    readonly userId: FieldRef<"ExpenseParticipant", 'String'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * ExpenseParticipant findUnique
+   */
+  export type ExpenseParticipantFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ExpenseParticipant
+     */
+    select?: ExpenseParticipantSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ExpenseParticipant
+     */
+    omit?: ExpenseParticipantOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ExpenseParticipantInclude<ExtArgs> | null
+    /**
+     * Filter, which ExpenseParticipant to fetch.
+     */
+    where: ExpenseParticipantWhereUniqueInput
+  }
+
+  /**
+   * ExpenseParticipant findUniqueOrThrow
+   */
+  export type ExpenseParticipantFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ExpenseParticipant
+     */
+    select?: ExpenseParticipantSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ExpenseParticipant
+     */
+    omit?: ExpenseParticipantOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ExpenseParticipantInclude<ExtArgs> | null
+    /**
+     * Filter, which ExpenseParticipant to fetch.
+     */
+    where: ExpenseParticipantWhereUniqueInput
+  }
+
+  /**
+   * ExpenseParticipant findFirst
+   */
+  export type ExpenseParticipantFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ExpenseParticipant
+     */
+    select?: ExpenseParticipantSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ExpenseParticipant
+     */
+    omit?: ExpenseParticipantOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ExpenseParticipantInclude<ExtArgs> | null
+    /**
+     * Filter, which ExpenseParticipant to fetch.
+     */
+    where?: ExpenseParticipantWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ExpenseParticipants to fetch.
+     */
+    orderBy?: ExpenseParticipantOrderByWithRelationInput | ExpenseParticipantOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for ExpenseParticipants.
+     */
+    cursor?: ExpenseParticipantWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ExpenseParticipants from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ExpenseParticipants.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of ExpenseParticipants.
+     */
+    distinct?: ExpenseParticipantScalarFieldEnum | ExpenseParticipantScalarFieldEnum[]
+  }
+
+  /**
+   * ExpenseParticipant findFirstOrThrow
+   */
+  export type ExpenseParticipantFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ExpenseParticipant
+     */
+    select?: ExpenseParticipantSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ExpenseParticipant
+     */
+    omit?: ExpenseParticipantOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ExpenseParticipantInclude<ExtArgs> | null
+    /**
+     * Filter, which ExpenseParticipant to fetch.
+     */
+    where?: ExpenseParticipantWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ExpenseParticipants to fetch.
+     */
+    orderBy?: ExpenseParticipantOrderByWithRelationInput | ExpenseParticipantOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for ExpenseParticipants.
+     */
+    cursor?: ExpenseParticipantWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ExpenseParticipants from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ExpenseParticipants.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of ExpenseParticipants.
+     */
+    distinct?: ExpenseParticipantScalarFieldEnum | ExpenseParticipantScalarFieldEnum[]
+  }
+
+  /**
+   * ExpenseParticipant findMany
+   */
+  export type ExpenseParticipantFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ExpenseParticipant
+     */
+    select?: ExpenseParticipantSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ExpenseParticipant
+     */
+    omit?: ExpenseParticipantOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ExpenseParticipantInclude<ExtArgs> | null
+    /**
+     * Filter, which ExpenseParticipants to fetch.
+     */
+    where?: ExpenseParticipantWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ExpenseParticipants to fetch.
+     */
+    orderBy?: ExpenseParticipantOrderByWithRelationInput | ExpenseParticipantOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing ExpenseParticipants.
+     */
+    cursor?: ExpenseParticipantWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ExpenseParticipants from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ExpenseParticipants.
+     */
+    skip?: number
+    distinct?: ExpenseParticipantScalarFieldEnum | ExpenseParticipantScalarFieldEnum[]
+  }
+
+  /**
+   * ExpenseParticipant create
+   */
+  export type ExpenseParticipantCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ExpenseParticipant
+     */
+    select?: ExpenseParticipantSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ExpenseParticipant
+     */
+    omit?: ExpenseParticipantOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ExpenseParticipantInclude<ExtArgs> | null
+    /**
+     * The data needed to create a ExpenseParticipant.
+     */
+    data: XOR<ExpenseParticipantCreateInput, ExpenseParticipantUncheckedCreateInput>
+  }
+
+  /**
+   * ExpenseParticipant createMany
+   */
+  export type ExpenseParticipantCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many ExpenseParticipants.
+     */
+    data: ExpenseParticipantCreateManyInput | ExpenseParticipantCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * ExpenseParticipant createManyAndReturn
+   */
+  export type ExpenseParticipantCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ExpenseParticipant
+     */
+    select?: ExpenseParticipantSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the ExpenseParticipant
+     */
+    omit?: ExpenseParticipantOmit<ExtArgs> | null
+    /**
+     * The data used to create many ExpenseParticipants.
+     */
+    data: ExpenseParticipantCreateManyInput | ExpenseParticipantCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ExpenseParticipantIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * ExpenseParticipant update
+   */
+  export type ExpenseParticipantUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ExpenseParticipant
+     */
+    select?: ExpenseParticipantSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ExpenseParticipant
+     */
+    omit?: ExpenseParticipantOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ExpenseParticipantInclude<ExtArgs> | null
+    /**
+     * The data needed to update a ExpenseParticipant.
+     */
+    data: XOR<ExpenseParticipantUpdateInput, ExpenseParticipantUncheckedUpdateInput>
+    /**
+     * Choose, which ExpenseParticipant to update.
+     */
+    where: ExpenseParticipantWhereUniqueInput
+  }
+
+  /**
+   * ExpenseParticipant updateMany
+   */
+  export type ExpenseParticipantUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update ExpenseParticipants.
+     */
+    data: XOR<ExpenseParticipantUpdateManyMutationInput, ExpenseParticipantUncheckedUpdateManyInput>
+    /**
+     * Filter which ExpenseParticipants to update
+     */
+    where?: ExpenseParticipantWhereInput
+    /**
+     * Limit how many ExpenseParticipants to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * ExpenseParticipant updateManyAndReturn
+   */
+  export type ExpenseParticipantUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ExpenseParticipant
+     */
+    select?: ExpenseParticipantSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the ExpenseParticipant
+     */
+    omit?: ExpenseParticipantOmit<ExtArgs> | null
+    /**
+     * The data used to update ExpenseParticipants.
+     */
+    data: XOR<ExpenseParticipantUpdateManyMutationInput, ExpenseParticipantUncheckedUpdateManyInput>
+    /**
+     * Filter which ExpenseParticipants to update
+     */
+    where?: ExpenseParticipantWhereInput
+    /**
+     * Limit how many ExpenseParticipants to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ExpenseParticipantIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * ExpenseParticipant upsert
+   */
+  export type ExpenseParticipantUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ExpenseParticipant
+     */
+    select?: ExpenseParticipantSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ExpenseParticipant
+     */
+    omit?: ExpenseParticipantOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ExpenseParticipantInclude<ExtArgs> | null
+    /**
+     * The filter to search for the ExpenseParticipant to update in case it exists.
+     */
+    where: ExpenseParticipantWhereUniqueInput
+    /**
+     * In case the ExpenseParticipant found by the `where` argument doesn't exist, create a new ExpenseParticipant with this data.
+     */
+    create: XOR<ExpenseParticipantCreateInput, ExpenseParticipantUncheckedCreateInput>
+    /**
+     * In case the ExpenseParticipant was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<ExpenseParticipantUpdateInput, ExpenseParticipantUncheckedUpdateInput>
+  }
+
+  /**
+   * ExpenseParticipant delete
+   */
+  export type ExpenseParticipantDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ExpenseParticipant
+     */
+    select?: ExpenseParticipantSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ExpenseParticipant
+     */
+    omit?: ExpenseParticipantOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ExpenseParticipantInclude<ExtArgs> | null
+    /**
+     * Filter which ExpenseParticipant to delete.
+     */
+    where: ExpenseParticipantWhereUniqueInput
+  }
+
+  /**
+   * ExpenseParticipant deleteMany
+   */
+  export type ExpenseParticipantDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which ExpenseParticipants to delete
+     */
+    where?: ExpenseParticipantWhereInput
+    /**
+     * Limit how many ExpenseParticipants to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * ExpenseParticipant without action
+   */
+  export type ExpenseParticipantDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ExpenseParticipant
+     */
+    select?: ExpenseParticipantSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ExpenseParticipant
+     */
+    omit?: ExpenseParticipantOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ExpenseParticipantInclude<ExtArgs> | null
   }
 
 
@@ -8372,6 +9601,15 @@ export namespace Prisma {
   export type ExpenseScalarFieldEnum = (typeof ExpenseScalarFieldEnum)[keyof typeof ExpenseScalarFieldEnum]
 
 
+  export const ExpenseParticipantScalarFieldEnum: {
+    id: 'id',
+    expenseId: 'expenseId',
+    userId: 'userId'
+  };
+
+  export type ExpenseParticipantScalarFieldEnum = (typeof ExpenseParticipantScalarFieldEnum)[keyof typeof ExpenseParticipantScalarFieldEnum]
+
+
   export const SettlementScalarFieldEnum: {
     id: 'id',
     roomId: 'roomId',
@@ -8528,6 +9766,7 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"User"> | Date | string
     memberships?: MembershipListRelationFilter
     expenses?: ExpenseListRelationFilter
+    expenseParticipations?: ExpenseParticipantListRelationFilter
     settlementsFrom?: SettlementListRelationFilter
     settlementsTo?: SettlementListRelationFilter
   }
@@ -8541,6 +9780,7 @@ export namespace Prisma {
     createdAt?: SortOrder
     memberships?: MembershipOrderByRelationAggregateInput
     expenses?: ExpenseOrderByRelationAggregateInput
+    expenseParticipations?: ExpenseParticipantOrderByRelationAggregateInput
     settlementsFrom?: SettlementOrderByRelationAggregateInput
     settlementsTo?: SettlementOrderByRelationAggregateInput
   }
@@ -8557,6 +9797,7 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"User"> | Date | string
     memberships?: MembershipListRelationFilter
     expenses?: ExpenseListRelationFilter
+    expenseParticipations?: ExpenseParticipantListRelationFilter
     settlementsFrom?: SettlementListRelationFilter
     settlementsTo?: SettlementListRelationFilter
   }, "id" | "email">
@@ -8775,6 +10016,7 @@ export namespace Prisma {
     room?: XOR<RoomScalarRelationFilter, RoomWhereInput>
     round?: XOR<RoundScalarRelationFilter, RoundWhereInput>
     payer?: XOR<UserScalarRelationFilter, UserWhereInput>
+    participants?: ExpenseParticipantListRelationFilter
   }
 
   export type ExpenseOrderByWithRelationInput = {
@@ -8790,6 +10032,7 @@ export namespace Prisma {
     room?: RoomOrderByWithRelationInput
     round?: RoundOrderByWithRelationInput
     payer?: UserOrderByWithRelationInput
+    participants?: ExpenseParticipantOrderByRelationAggregateInput
   }
 
   export type ExpenseWhereUniqueInput = Prisma.AtLeast<{
@@ -8808,6 +10051,7 @@ export namespace Prisma {
     room?: XOR<RoomScalarRelationFilter, RoomWhereInput>
     round?: XOR<RoundScalarRelationFilter, RoundWhereInput>
     payer?: XOR<UserScalarRelationFilter, UserWhereInput>
+    participants?: ExpenseParticipantListRelationFilter
   }, "id">
 
   export type ExpenseOrderByWithAggregationInput = {
@@ -8840,6 +10084,55 @@ export namespace Prisma {
     notes?: StringNullableWithAggregatesFilter<"Expense"> | string | null
     createdAt?: DateTimeWithAggregatesFilter<"Expense"> | Date | string
     createdBy?: StringWithAggregatesFilter<"Expense"> | string
+  }
+
+  export type ExpenseParticipantWhereInput = {
+    AND?: ExpenseParticipantWhereInput | ExpenseParticipantWhereInput[]
+    OR?: ExpenseParticipantWhereInput[]
+    NOT?: ExpenseParticipantWhereInput | ExpenseParticipantWhereInput[]
+    id?: StringFilter<"ExpenseParticipant"> | string
+    expenseId?: StringFilter<"ExpenseParticipant"> | string
+    userId?: StringFilter<"ExpenseParticipant"> | string
+    expense?: XOR<ExpenseScalarRelationFilter, ExpenseWhereInput>
+    user?: XOR<UserScalarRelationFilter, UserWhereInput>
+  }
+
+  export type ExpenseParticipantOrderByWithRelationInput = {
+    id?: SortOrder
+    expenseId?: SortOrder
+    userId?: SortOrder
+    expense?: ExpenseOrderByWithRelationInput
+    user?: UserOrderByWithRelationInput
+  }
+
+  export type ExpenseParticipantWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    expenseId_userId?: ExpenseParticipantExpenseIdUserIdCompoundUniqueInput
+    AND?: ExpenseParticipantWhereInput | ExpenseParticipantWhereInput[]
+    OR?: ExpenseParticipantWhereInput[]
+    NOT?: ExpenseParticipantWhereInput | ExpenseParticipantWhereInput[]
+    expenseId?: StringFilter<"ExpenseParticipant"> | string
+    userId?: StringFilter<"ExpenseParticipant"> | string
+    expense?: XOR<ExpenseScalarRelationFilter, ExpenseWhereInput>
+    user?: XOR<UserScalarRelationFilter, UserWhereInput>
+  }, "id" | "expenseId_userId">
+
+  export type ExpenseParticipantOrderByWithAggregationInput = {
+    id?: SortOrder
+    expenseId?: SortOrder
+    userId?: SortOrder
+    _count?: ExpenseParticipantCountOrderByAggregateInput
+    _max?: ExpenseParticipantMaxOrderByAggregateInput
+    _min?: ExpenseParticipantMinOrderByAggregateInput
+  }
+
+  export type ExpenseParticipantScalarWhereWithAggregatesInput = {
+    AND?: ExpenseParticipantScalarWhereWithAggregatesInput | ExpenseParticipantScalarWhereWithAggregatesInput[]
+    OR?: ExpenseParticipantScalarWhereWithAggregatesInput[]
+    NOT?: ExpenseParticipantScalarWhereWithAggregatesInput | ExpenseParticipantScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"ExpenseParticipant"> | string
+    expenseId?: StringWithAggregatesFilter<"ExpenseParticipant"> | string
+    userId?: StringWithAggregatesFilter<"ExpenseParticipant"> | string
   }
 
   export type SettlementWhereInput = {
@@ -8932,6 +10225,7 @@ export namespace Prisma {
     createdAt?: Date | string
     memberships?: MembershipCreateNestedManyWithoutUserInput
     expenses?: ExpenseCreateNestedManyWithoutPayerInput
+    expenseParticipations?: ExpenseParticipantCreateNestedManyWithoutUserInput
     settlementsFrom?: SettlementCreateNestedManyWithoutFromUserInput
     settlementsTo?: SettlementCreateNestedManyWithoutToUserInput
   }
@@ -8945,6 +10239,7 @@ export namespace Prisma {
     createdAt?: Date | string
     memberships?: MembershipUncheckedCreateNestedManyWithoutUserInput
     expenses?: ExpenseUncheckedCreateNestedManyWithoutPayerInput
+    expenseParticipations?: ExpenseParticipantUncheckedCreateNestedManyWithoutUserInput
     settlementsFrom?: SettlementUncheckedCreateNestedManyWithoutFromUserInput
     settlementsTo?: SettlementUncheckedCreateNestedManyWithoutToUserInput
   }
@@ -8958,6 +10253,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     memberships?: MembershipUpdateManyWithoutUserNestedInput
     expenses?: ExpenseUpdateManyWithoutPayerNestedInput
+    expenseParticipations?: ExpenseParticipantUpdateManyWithoutUserNestedInput
     settlementsFrom?: SettlementUpdateManyWithoutFromUserNestedInput
     settlementsTo?: SettlementUpdateManyWithoutToUserNestedInput
   }
@@ -8971,6 +10267,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     memberships?: MembershipUncheckedUpdateManyWithoutUserNestedInput
     expenses?: ExpenseUncheckedUpdateManyWithoutPayerNestedInput
+    expenseParticipations?: ExpenseParticipantUncheckedUpdateManyWithoutUserNestedInput
     settlementsFrom?: SettlementUncheckedUpdateManyWithoutFromUserNestedInput
     settlementsTo?: SettlementUncheckedUpdateManyWithoutToUserNestedInput
   }
@@ -9187,6 +10484,7 @@ export namespace Prisma {
     room: RoomCreateNestedOneWithoutExpensesInput
     round: RoundCreateNestedOneWithoutExpensesInput
     payer: UserCreateNestedOneWithoutExpensesInput
+    participants?: ExpenseParticipantCreateNestedManyWithoutExpenseInput
   }
 
   export type ExpenseUncheckedCreateInput = {
@@ -9199,6 +10497,7 @@ export namespace Prisma {
     notes?: string | null
     createdAt?: Date | string
     createdBy: string
+    participants?: ExpenseParticipantUncheckedCreateNestedManyWithoutExpenseInput
   }
 
   export type ExpenseUpdateInput = {
@@ -9211,6 +10510,7 @@ export namespace Prisma {
     room?: RoomUpdateOneRequiredWithoutExpensesNestedInput
     round?: RoundUpdateOneRequiredWithoutExpensesNestedInput
     payer?: UserUpdateOneRequiredWithoutExpensesNestedInput
+    participants?: ExpenseParticipantUpdateManyWithoutExpenseNestedInput
   }
 
   export type ExpenseUncheckedUpdateInput = {
@@ -9223,6 +10523,7 @@ export namespace Prisma {
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     createdBy?: StringFieldUpdateOperationsInput | string
+    participants?: ExpenseParticipantUncheckedUpdateManyWithoutExpenseNestedInput
   }
 
   export type ExpenseCreateManyInput = {
@@ -9256,6 +10557,46 @@ export namespace Prisma {
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     createdBy?: StringFieldUpdateOperationsInput | string
+  }
+
+  export type ExpenseParticipantCreateInput = {
+    id?: string
+    expense: ExpenseCreateNestedOneWithoutParticipantsInput
+    user: UserCreateNestedOneWithoutExpenseParticipationsInput
+  }
+
+  export type ExpenseParticipantUncheckedCreateInput = {
+    id?: string
+    expenseId: string
+    userId: string
+  }
+
+  export type ExpenseParticipantUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    expense?: ExpenseUpdateOneRequiredWithoutParticipantsNestedInput
+    user?: UserUpdateOneRequiredWithoutExpenseParticipationsNestedInput
+  }
+
+  export type ExpenseParticipantUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    expenseId?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+  }
+
+  export type ExpenseParticipantCreateManyInput = {
+    id?: string
+    expenseId: string
+    userId: string
+  }
+
+  export type ExpenseParticipantUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+  }
+
+  export type ExpenseParticipantUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    expenseId?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
   }
 
   export type SettlementCreateInput = {
@@ -9384,6 +10725,12 @@ export namespace Prisma {
     none?: ExpenseWhereInput
   }
 
+  export type ExpenseParticipantListRelationFilter = {
+    every?: ExpenseParticipantWhereInput
+    some?: ExpenseParticipantWhereInput
+    none?: ExpenseParticipantWhereInput
+  }
+
   export type SettlementListRelationFilter = {
     every?: SettlementWhereInput
     some?: SettlementWhereInput
@@ -9400,6 +10747,10 @@ export namespace Prisma {
   }
 
   export type ExpenseOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type ExpenseParticipantOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -9710,6 +11061,34 @@ export namespace Prisma {
     _max?: NestedDecimalFilter<$PrismaModel>
   }
 
+  export type ExpenseScalarRelationFilter = {
+    is?: ExpenseWhereInput
+    isNot?: ExpenseWhereInput
+  }
+
+  export type ExpenseParticipantExpenseIdUserIdCompoundUniqueInput = {
+    expenseId: string
+    userId: string
+  }
+
+  export type ExpenseParticipantCountOrderByAggregateInput = {
+    id?: SortOrder
+    expenseId?: SortOrder
+    userId?: SortOrder
+  }
+
+  export type ExpenseParticipantMaxOrderByAggregateInput = {
+    id?: SortOrder
+    expenseId?: SortOrder
+    userId?: SortOrder
+  }
+
+  export type ExpenseParticipantMinOrderByAggregateInput = {
+    id?: SortOrder
+    expenseId?: SortOrder
+    userId?: SortOrder
+  }
+
   export type EnumSettlementStatusFilter<$PrismaModel = never> = {
     equals?: $Enums.SettlementStatus | EnumSettlementStatusFieldRefInput<$PrismaModel>
     in?: $Enums.SettlementStatus[] | ListEnumSettlementStatusFieldRefInput<$PrismaModel>
@@ -9782,6 +11161,13 @@ export namespace Prisma {
     connect?: ExpenseWhereUniqueInput | ExpenseWhereUniqueInput[]
   }
 
+  export type ExpenseParticipantCreateNestedManyWithoutUserInput = {
+    create?: XOR<ExpenseParticipantCreateWithoutUserInput, ExpenseParticipantUncheckedCreateWithoutUserInput> | ExpenseParticipantCreateWithoutUserInput[] | ExpenseParticipantUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: ExpenseParticipantCreateOrConnectWithoutUserInput | ExpenseParticipantCreateOrConnectWithoutUserInput[]
+    createMany?: ExpenseParticipantCreateManyUserInputEnvelope
+    connect?: ExpenseParticipantWhereUniqueInput | ExpenseParticipantWhereUniqueInput[]
+  }
+
   export type SettlementCreateNestedManyWithoutFromUserInput = {
     create?: XOR<SettlementCreateWithoutFromUserInput, SettlementUncheckedCreateWithoutFromUserInput> | SettlementCreateWithoutFromUserInput[] | SettlementUncheckedCreateWithoutFromUserInput[]
     connectOrCreate?: SettlementCreateOrConnectWithoutFromUserInput | SettlementCreateOrConnectWithoutFromUserInput[]
@@ -9808,6 +11194,13 @@ export namespace Prisma {
     connectOrCreate?: ExpenseCreateOrConnectWithoutPayerInput | ExpenseCreateOrConnectWithoutPayerInput[]
     createMany?: ExpenseCreateManyPayerInputEnvelope
     connect?: ExpenseWhereUniqueInput | ExpenseWhereUniqueInput[]
+  }
+
+  export type ExpenseParticipantUncheckedCreateNestedManyWithoutUserInput = {
+    create?: XOR<ExpenseParticipantCreateWithoutUserInput, ExpenseParticipantUncheckedCreateWithoutUserInput> | ExpenseParticipantCreateWithoutUserInput[] | ExpenseParticipantUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: ExpenseParticipantCreateOrConnectWithoutUserInput | ExpenseParticipantCreateOrConnectWithoutUserInput[]
+    createMany?: ExpenseParticipantCreateManyUserInputEnvelope
+    connect?: ExpenseParticipantWhereUniqueInput | ExpenseParticipantWhereUniqueInput[]
   }
 
   export type SettlementUncheckedCreateNestedManyWithoutFromUserInput = {
@@ -9864,6 +11257,20 @@ export namespace Prisma {
     deleteMany?: ExpenseScalarWhereInput | ExpenseScalarWhereInput[]
   }
 
+  export type ExpenseParticipantUpdateManyWithoutUserNestedInput = {
+    create?: XOR<ExpenseParticipantCreateWithoutUserInput, ExpenseParticipantUncheckedCreateWithoutUserInput> | ExpenseParticipantCreateWithoutUserInput[] | ExpenseParticipantUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: ExpenseParticipantCreateOrConnectWithoutUserInput | ExpenseParticipantCreateOrConnectWithoutUserInput[]
+    upsert?: ExpenseParticipantUpsertWithWhereUniqueWithoutUserInput | ExpenseParticipantUpsertWithWhereUniqueWithoutUserInput[]
+    createMany?: ExpenseParticipantCreateManyUserInputEnvelope
+    set?: ExpenseParticipantWhereUniqueInput | ExpenseParticipantWhereUniqueInput[]
+    disconnect?: ExpenseParticipantWhereUniqueInput | ExpenseParticipantWhereUniqueInput[]
+    delete?: ExpenseParticipantWhereUniqueInput | ExpenseParticipantWhereUniqueInput[]
+    connect?: ExpenseParticipantWhereUniqueInput | ExpenseParticipantWhereUniqueInput[]
+    update?: ExpenseParticipantUpdateWithWhereUniqueWithoutUserInput | ExpenseParticipantUpdateWithWhereUniqueWithoutUserInput[]
+    updateMany?: ExpenseParticipantUpdateManyWithWhereWithoutUserInput | ExpenseParticipantUpdateManyWithWhereWithoutUserInput[]
+    deleteMany?: ExpenseParticipantScalarWhereInput | ExpenseParticipantScalarWhereInput[]
+  }
+
   export type SettlementUpdateManyWithoutFromUserNestedInput = {
     create?: XOR<SettlementCreateWithoutFromUserInput, SettlementUncheckedCreateWithoutFromUserInput> | SettlementCreateWithoutFromUserInput[] | SettlementUncheckedCreateWithoutFromUserInput[]
     connectOrCreate?: SettlementCreateOrConnectWithoutFromUserInput | SettlementCreateOrConnectWithoutFromUserInput[]
@@ -9918,6 +11325,20 @@ export namespace Prisma {
     update?: ExpenseUpdateWithWhereUniqueWithoutPayerInput | ExpenseUpdateWithWhereUniqueWithoutPayerInput[]
     updateMany?: ExpenseUpdateManyWithWhereWithoutPayerInput | ExpenseUpdateManyWithWhereWithoutPayerInput[]
     deleteMany?: ExpenseScalarWhereInput | ExpenseScalarWhereInput[]
+  }
+
+  export type ExpenseParticipantUncheckedUpdateManyWithoutUserNestedInput = {
+    create?: XOR<ExpenseParticipantCreateWithoutUserInput, ExpenseParticipantUncheckedCreateWithoutUserInput> | ExpenseParticipantCreateWithoutUserInput[] | ExpenseParticipantUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: ExpenseParticipantCreateOrConnectWithoutUserInput | ExpenseParticipantCreateOrConnectWithoutUserInput[]
+    upsert?: ExpenseParticipantUpsertWithWhereUniqueWithoutUserInput | ExpenseParticipantUpsertWithWhereUniqueWithoutUserInput[]
+    createMany?: ExpenseParticipantCreateManyUserInputEnvelope
+    set?: ExpenseParticipantWhereUniqueInput | ExpenseParticipantWhereUniqueInput[]
+    disconnect?: ExpenseParticipantWhereUniqueInput | ExpenseParticipantWhereUniqueInput[]
+    delete?: ExpenseParticipantWhereUniqueInput | ExpenseParticipantWhereUniqueInput[]
+    connect?: ExpenseParticipantWhereUniqueInput | ExpenseParticipantWhereUniqueInput[]
+    update?: ExpenseParticipantUpdateWithWhereUniqueWithoutUserInput | ExpenseParticipantUpdateWithWhereUniqueWithoutUserInput[]
+    updateMany?: ExpenseParticipantUpdateManyWithWhereWithoutUserInput | ExpenseParticipantUpdateManyWithWhereWithoutUserInput[]
+    deleteMany?: ExpenseParticipantScalarWhereInput | ExpenseParticipantScalarWhereInput[]
   }
 
   export type SettlementUncheckedUpdateManyWithoutFromUserNestedInput = {
@@ -10272,6 +11693,20 @@ export namespace Prisma {
     connect?: UserWhereUniqueInput
   }
 
+  export type ExpenseParticipantCreateNestedManyWithoutExpenseInput = {
+    create?: XOR<ExpenseParticipantCreateWithoutExpenseInput, ExpenseParticipantUncheckedCreateWithoutExpenseInput> | ExpenseParticipantCreateWithoutExpenseInput[] | ExpenseParticipantUncheckedCreateWithoutExpenseInput[]
+    connectOrCreate?: ExpenseParticipantCreateOrConnectWithoutExpenseInput | ExpenseParticipantCreateOrConnectWithoutExpenseInput[]
+    createMany?: ExpenseParticipantCreateManyExpenseInputEnvelope
+    connect?: ExpenseParticipantWhereUniqueInput | ExpenseParticipantWhereUniqueInput[]
+  }
+
+  export type ExpenseParticipantUncheckedCreateNestedManyWithoutExpenseInput = {
+    create?: XOR<ExpenseParticipantCreateWithoutExpenseInput, ExpenseParticipantUncheckedCreateWithoutExpenseInput> | ExpenseParticipantCreateWithoutExpenseInput[] | ExpenseParticipantUncheckedCreateWithoutExpenseInput[]
+    connectOrCreate?: ExpenseParticipantCreateOrConnectWithoutExpenseInput | ExpenseParticipantCreateOrConnectWithoutExpenseInput[]
+    createMany?: ExpenseParticipantCreateManyExpenseInputEnvelope
+    connect?: ExpenseParticipantWhereUniqueInput | ExpenseParticipantWhereUniqueInput[]
+  }
+
   export type DecimalFieldUpdateOperationsInput = {
     set?: Decimal | DecimalJsLike | number | string
     increment?: Decimal | DecimalJsLike | number | string
@@ -10302,6 +11737,62 @@ export namespace Prisma {
     upsert?: UserUpsertWithoutExpensesInput
     connect?: UserWhereUniqueInput
     update?: XOR<XOR<UserUpdateToOneWithWhereWithoutExpensesInput, UserUpdateWithoutExpensesInput>, UserUncheckedUpdateWithoutExpensesInput>
+  }
+
+  export type ExpenseParticipantUpdateManyWithoutExpenseNestedInput = {
+    create?: XOR<ExpenseParticipantCreateWithoutExpenseInput, ExpenseParticipantUncheckedCreateWithoutExpenseInput> | ExpenseParticipantCreateWithoutExpenseInput[] | ExpenseParticipantUncheckedCreateWithoutExpenseInput[]
+    connectOrCreate?: ExpenseParticipantCreateOrConnectWithoutExpenseInput | ExpenseParticipantCreateOrConnectWithoutExpenseInput[]
+    upsert?: ExpenseParticipantUpsertWithWhereUniqueWithoutExpenseInput | ExpenseParticipantUpsertWithWhereUniqueWithoutExpenseInput[]
+    createMany?: ExpenseParticipantCreateManyExpenseInputEnvelope
+    set?: ExpenseParticipantWhereUniqueInput | ExpenseParticipantWhereUniqueInput[]
+    disconnect?: ExpenseParticipantWhereUniqueInput | ExpenseParticipantWhereUniqueInput[]
+    delete?: ExpenseParticipantWhereUniqueInput | ExpenseParticipantWhereUniqueInput[]
+    connect?: ExpenseParticipantWhereUniqueInput | ExpenseParticipantWhereUniqueInput[]
+    update?: ExpenseParticipantUpdateWithWhereUniqueWithoutExpenseInput | ExpenseParticipantUpdateWithWhereUniqueWithoutExpenseInput[]
+    updateMany?: ExpenseParticipantUpdateManyWithWhereWithoutExpenseInput | ExpenseParticipantUpdateManyWithWhereWithoutExpenseInput[]
+    deleteMany?: ExpenseParticipantScalarWhereInput | ExpenseParticipantScalarWhereInput[]
+  }
+
+  export type ExpenseParticipantUncheckedUpdateManyWithoutExpenseNestedInput = {
+    create?: XOR<ExpenseParticipantCreateWithoutExpenseInput, ExpenseParticipantUncheckedCreateWithoutExpenseInput> | ExpenseParticipantCreateWithoutExpenseInput[] | ExpenseParticipantUncheckedCreateWithoutExpenseInput[]
+    connectOrCreate?: ExpenseParticipantCreateOrConnectWithoutExpenseInput | ExpenseParticipantCreateOrConnectWithoutExpenseInput[]
+    upsert?: ExpenseParticipantUpsertWithWhereUniqueWithoutExpenseInput | ExpenseParticipantUpsertWithWhereUniqueWithoutExpenseInput[]
+    createMany?: ExpenseParticipantCreateManyExpenseInputEnvelope
+    set?: ExpenseParticipantWhereUniqueInput | ExpenseParticipantWhereUniqueInput[]
+    disconnect?: ExpenseParticipantWhereUniqueInput | ExpenseParticipantWhereUniqueInput[]
+    delete?: ExpenseParticipantWhereUniqueInput | ExpenseParticipantWhereUniqueInput[]
+    connect?: ExpenseParticipantWhereUniqueInput | ExpenseParticipantWhereUniqueInput[]
+    update?: ExpenseParticipantUpdateWithWhereUniqueWithoutExpenseInput | ExpenseParticipantUpdateWithWhereUniqueWithoutExpenseInput[]
+    updateMany?: ExpenseParticipantUpdateManyWithWhereWithoutExpenseInput | ExpenseParticipantUpdateManyWithWhereWithoutExpenseInput[]
+    deleteMany?: ExpenseParticipantScalarWhereInput | ExpenseParticipantScalarWhereInput[]
+  }
+
+  export type ExpenseCreateNestedOneWithoutParticipantsInput = {
+    create?: XOR<ExpenseCreateWithoutParticipantsInput, ExpenseUncheckedCreateWithoutParticipantsInput>
+    connectOrCreate?: ExpenseCreateOrConnectWithoutParticipantsInput
+    connect?: ExpenseWhereUniqueInput
+  }
+
+  export type UserCreateNestedOneWithoutExpenseParticipationsInput = {
+    create?: XOR<UserCreateWithoutExpenseParticipationsInput, UserUncheckedCreateWithoutExpenseParticipationsInput>
+    connectOrCreate?: UserCreateOrConnectWithoutExpenseParticipationsInput
+    connect?: UserWhereUniqueInput
+  }
+
+  export type ExpenseUpdateOneRequiredWithoutParticipantsNestedInput = {
+    create?: XOR<ExpenseCreateWithoutParticipantsInput, ExpenseUncheckedCreateWithoutParticipantsInput>
+    connectOrCreate?: ExpenseCreateOrConnectWithoutParticipantsInput
+    upsert?: ExpenseUpsertWithoutParticipantsInput
+    connect?: ExpenseWhereUniqueInput
+    update?: XOR<XOR<ExpenseUpdateToOneWithWhereWithoutParticipantsInput, ExpenseUpdateWithoutParticipantsInput>, ExpenseUncheckedUpdateWithoutParticipantsInput>
+  }
+
+  export type UserUpdateOneRequiredWithoutExpenseParticipationsNestedInput = {
+    create?: XOR<UserCreateWithoutExpenseParticipationsInput, UserUncheckedCreateWithoutExpenseParticipationsInput>
+    connectOrCreate?: UserCreateOrConnectWithoutExpenseParticipationsInput
+    upsert?: UserUpsertWithoutExpenseParticipationsInput
+    connect?: UserWhereUniqueInput
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutExpenseParticipationsInput, UserUpdateWithoutExpenseParticipationsInput>, UserUncheckedUpdateWithoutExpenseParticipationsInput>
   }
 
   export type RoomCreateNestedOneWithoutSettlementsInput = {
@@ -10609,6 +12100,7 @@ export namespace Prisma {
     createdBy: string
     room: RoomCreateNestedOneWithoutExpensesInput
     round: RoundCreateNestedOneWithoutExpensesInput
+    participants?: ExpenseParticipantCreateNestedManyWithoutExpenseInput
   }
 
   export type ExpenseUncheckedCreateWithoutPayerInput = {
@@ -10620,6 +12112,7 @@ export namespace Prisma {
     notes?: string | null
     createdAt?: Date | string
     createdBy: string
+    participants?: ExpenseParticipantUncheckedCreateNestedManyWithoutExpenseInput
   }
 
   export type ExpenseCreateOrConnectWithoutPayerInput = {
@@ -10629,6 +12122,26 @@ export namespace Prisma {
 
   export type ExpenseCreateManyPayerInputEnvelope = {
     data: ExpenseCreateManyPayerInput | ExpenseCreateManyPayerInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type ExpenseParticipantCreateWithoutUserInput = {
+    id?: string
+    expense: ExpenseCreateNestedOneWithoutParticipantsInput
+  }
+
+  export type ExpenseParticipantUncheckedCreateWithoutUserInput = {
+    id?: string
+    expenseId: string
+  }
+
+  export type ExpenseParticipantCreateOrConnectWithoutUserInput = {
+    where: ExpenseParticipantWhereUniqueInput
+    create: XOR<ExpenseParticipantCreateWithoutUserInput, ExpenseParticipantUncheckedCreateWithoutUserInput>
+  }
+
+  export type ExpenseParticipantCreateManyUserInputEnvelope = {
+    data: ExpenseParticipantCreateManyUserInput | ExpenseParticipantCreateManyUserInput[]
     skipDuplicates?: boolean
   }
 
@@ -10750,6 +12263,31 @@ export namespace Prisma {
     createdBy?: StringFilter<"Expense"> | string
   }
 
+  export type ExpenseParticipantUpsertWithWhereUniqueWithoutUserInput = {
+    where: ExpenseParticipantWhereUniqueInput
+    update: XOR<ExpenseParticipantUpdateWithoutUserInput, ExpenseParticipantUncheckedUpdateWithoutUserInput>
+    create: XOR<ExpenseParticipantCreateWithoutUserInput, ExpenseParticipantUncheckedCreateWithoutUserInput>
+  }
+
+  export type ExpenseParticipantUpdateWithWhereUniqueWithoutUserInput = {
+    where: ExpenseParticipantWhereUniqueInput
+    data: XOR<ExpenseParticipantUpdateWithoutUserInput, ExpenseParticipantUncheckedUpdateWithoutUserInput>
+  }
+
+  export type ExpenseParticipantUpdateManyWithWhereWithoutUserInput = {
+    where: ExpenseParticipantScalarWhereInput
+    data: XOR<ExpenseParticipantUpdateManyMutationInput, ExpenseParticipantUncheckedUpdateManyWithoutUserInput>
+  }
+
+  export type ExpenseParticipantScalarWhereInput = {
+    AND?: ExpenseParticipantScalarWhereInput | ExpenseParticipantScalarWhereInput[]
+    OR?: ExpenseParticipantScalarWhereInput[]
+    NOT?: ExpenseParticipantScalarWhereInput | ExpenseParticipantScalarWhereInput[]
+    id?: StringFilter<"ExpenseParticipant"> | string
+    expenseId?: StringFilter<"ExpenseParticipant"> | string
+    userId?: StringFilter<"ExpenseParticipant"> | string
+  }
+
   export type SettlementUpsertWithWhereUniqueWithoutFromUserInput = {
     where: SettlementWhereUniqueInput
     update: XOR<SettlementUpdateWithoutFromUserInput, SettlementUncheckedUpdateWithoutFromUserInput>
@@ -10829,6 +12367,7 @@ export namespace Prisma {
     createdBy: string
     round: RoundCreateNestedOneWithoutExpensesInput
     payer: UserCreateNestedOneWithoutExpensesInput
+    participants?: ExpenseParticipantCreateNestedManyWithoutExpenseInput
   }
 
   export type ExpenseUncheckedCreateWithoutRoomInput = {
@@ -10840,6 +12379,7 @@ export namespace Prisma {
     notes?: string | null
     createdAt?: Date | string
     createdBy: string
+    participants?: ExpenseParticipantUncheckedCreateNestedManyWithoutExpenseInput
   }
 
   export type ExpenseCreateOrConnectWithoutRoomInput = {
@@ -10993,6 +12533,7 @@ export namespace Prisma {
     image?: string | null
     createdAt?: Date | string
     expenses?: ExpenseCreateNestedManyWithoutPayerInput
+    expenseParticipations?: ExpenseParticipantCreateNestedManyWithoutUserInput
     settlementsFrom?: SettlementCreateNestedManyWithoutFromUserInput
     settlementsTo?: SettlementCreateNestedManyWithoutToUserInput
   }
@@ -11005,6 +12546,7 @@ export namespace Prisma {
     image?: string | null
     createdAt?: Date | string
     expenses?: ExpenseUncheckedCreateNestedManyWithoutPayerInput
+    expenseParticipations?: ExpenseParticipantUncheckedCreateNestedManyWithoutUserInput
     settlementsFrom?: SettlementUncheckedCreateNestedManyWithoutFromUserInput
     settlementsTo?: SettlementUncheckedCreateNestedManyWithoutToUserInput
   }
@@ -11056,6 +12598,7 @@ export namespace Prisma {
     image?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     expenses?: ExpenseUpdateManyWithoutPayerNestedInput
+    expenseParticipations?: ExpenseParticipantUpdateManyWithoutUserNestedInput
     settlementsFrom?: SettlementUpdateManyWithoutFromUserNestedInput
     settlementsTo?: SettlementUpdateManyWithoutToUserNestedInput
   }
@@ -11068,6 +12611,7 @@ export namespace Prisma {
     image?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     expenses?: ExpenseUncheckedUpdateManyWithoutPayerNestedInput
+    expenseParticipations?: ExpenseParticipantUncheckedUpdateManyWithoutUserNestedInput
     settlementsFrom?: SettlementUncheckedUpdateManyWithoutFromUserNestedInput
     settlementsTo?: SettlementUncheckedUpdateManyWithoutToUserNestedInput
   }
@@ -11133,6 +12677,7 @@ export namespace Prisma {
     createdBy: string
     room: RoomCreateNestedOneWithoutExpensesInput
     payer: UserCreateNestedOneWithoutExpensesInput
+    participants?: ExpenseParticipantCreateNestedManyWithoutExpenseInput
   }
 
   export type ExpenseUncheckedCreateWithoutRoundInput = {
@@ -11144,6 +12689,7 @@ export namespace Prisma {
     notes?: string | null
     createdAt?: Date | string
     createdBy: string
+    participants?: ExpenseParticipantUncheckedCreateNestedManyWithoutExpenseInput
   }
 
   export type ExpenseCreateOrConnectWithoutRoundInput = {
@@ -11301,6 +12847,7 @@ export namespace Prisma {
     image?: string | null
     createdAt?: Date | string
     memberships?: MembershipCreateNestedManyWithoutUserInput
+    expenseParticipations?: ExpenseParticipantCreateNestedManyWithoutUserInput
     settlementsFrom?: SettlementCreateNestedManyWithoutFromUserInput
     settlementsTo?: SettlementCreateNestedManyWithoutToUserInput
   }
@@ -11313,6 +12860,7 @@ export namespace Prisma {
     image?: string | null
     createdAt?: Date | string
     memberships?: MembershipUncheckedCreateNestedManyWithoutUserInput
+    expenseParticipations?: ExpenseParticipantUncheckedCreateNestedManyWithoutUserInput
     settlementsFrom?: SettlementUncheckedCreateNestedManyWithoutFromUserInput
     settlementsTo?: SettlementUncheckedCreateNestedManyWithoutToUserInput
   }
@@ -11320,6 +12868,26 @@ export namespace Prisma {
   export type UserCreateOrConnectWithoutExpensesInput = {
     where: UserWhereUniqueInput
     create: XOR<UserCreateWithoutExpensesInput, UserUncheckedCreateWithoutExpensesInput>
+  }
+
+  export type ExpenseParticipantCreateWithoutExpenseInput = {
+    id?: string
+    user: UserCreateNestedOneWithoutExpenseParticipationsInput
+  }
+
+  export type ExpenseParticipantUncheckedCreateWithoutExpenseInput = {
+    id?: string
+    userId: string
+  }
+
+  export type ExpenseParticipantCreateOrConnectWithoutExpenseInput = {
+    where: ExpenseParticipantWhereUniqueInput
+    create: XOR<ExpenseParticipantCreateWithoutExpenseInput, ExpenseParticipantUncheckedCreateWithoutExpenseInput>
+  }
+
+  export type ExpenseParticipantCreateManyExpenseInputEnvelope = {
+    data: ExpenseParticipantCreateManyExpenseInput | ExpenseParticipantCreateManyExpenseInput[]
+    skipDuplicates?: boolean
   }
 
   export type RoomUpsertWithoutExpensesInput = {
@@ -11399,6 +12967,7 @@ export namespace Prisma {
     image?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     memberships?: MembershipUpdateManyWithoutUserNestedInput
+    expenseParticipations?: ExpenseParticipantUpdateManyWithoutUserNestedInput
     settlementsFrom?: SettlementUpdateManyWithoutFromUserNestedInput
     settlementsTo?: SettlementUpdateManyWithoutToUserNestedInput
   }
@@ -11411,6 +12980,155 @@ export namespace Prisma {
     image?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     memberships?: MembershipUncheckedUpdateManyWithoutUserNestedInput
+    expenseParticipations?: ExpenseParticipantUncheckedUpdateManyWithoutUserNestedInput
+    settlementsFrom?: SettlementUncheckedUpdateManyWithoutFromUserNestedInput
+    settlementsTo?: SettlementUncheckedUpdateManyWithoutToUserNestedInput
+  }
+
+  export type ExpenseParticipantUpsertWithWhereUniqueWithoutExpenseInput = {
+    where: ExpenseParticipantWhereUniqueInput
+    update: XOR<ExpenseParticipantUpdateWithoutExpenseInput, ExpenseParticipantUncheckedUpdateWithoutExpenseInput>
+    create: XOR<ExpenseParticipantCreateWithoutExpenseInput, ExpenseParticipantUncheckedCreateWithoutExpenseInput>
+  }
+
+  export type ExpenseParticipantUpdateWithWhereUniqueWithoutExpenseInput = {
+    where: ExpenseParticipantWhereUniqueInput
+    data: XOR<ExpenseParticipantUpdateWithoutExpenseInput, ExpenseParticipantUncheckedUpdateWithoutExpenseInput>
+  }
+
+  export type ExpenseParticipantUpdateManyWithWhereWithoutExpenseInput = {
+    where: ExpenseParticipantScalarWhereInput
+    data: XOR<ExpenseParticipantUpdateManyMutationInput, ExpenseParticipantUncheckedUpdateManyWithoutExpenseInput>
+  }
+
+  export type ExpenseCreateWithoutParticipantsInput = {
+    id?: string
+    title: string
+    amount: Decimal | DecimalJsLike | number | string
+    notes?: string | null
+    createdAt?: Date | string
+    createdBy: string
+    room: RoomCreateNestedOneWithoutExpensesInput
+    round: RoundCreateNestedOneWithoutExpensesInput
+    payer: UserCreateNestedOneWithoutExpensesInput
+  }
+
+  export type ExpenseUncheckedCreateWithoutParticipantsInput = {
+    id?: string
+    roomId: string
+    roundId: string
+    payerId: string
+    title: string
+    amount: Decimal | DecimalJsLike | number | string
+    notes?: string | null
+    createdAt?: Date | string
+    createdBy: string
+  }
+
+  export type ExpenseCreateOrConnectWithoutParticipantsInput = {
+    where: ExpenseWhereUniqueInput
+    create: XOR<ExpenseCreateWithoutParticipantsInput, ExpenseUncheckedCreateWithoutParticipantsInput>
+  }
+
+  export type UserCreateWithoutExpenseParticipationsInput = {
+    id?: string
+    name?: string | null
+    email: string
+    password: string
+    image?: string | null
+    createdAt?: Date | string
+    memberships?: MembershipCreateNestedManyWithoutUserInput
+    expenses?: ExpenseCreateNestedManyWithoutPayerInput
+    settlementsFrom?: SettlementCreateNestedManyWithoutFromUserInput
+    settlementsTo?: SettlementCreateNestedManyWithoutToUserInput
+  }
+
+  export type UserUncheckedCreateWithoutExpenseParticipationsInput = {
+    id?: string
+    name?: string | null
+    email: string
+    password: string
+    image?: string | null
+    createdAt?: Date | string
+    memberships?: MembershipUncheckedCreateNestedManyWithoutUserInput
+    expenses?: ExpenseUncheckedCreateNestedManyWithoutPayerInput
+    settlementsFrom?: SettlementUncheckedCreateNestedManyWithoutFromUserInput
+    settlementsTo?: SettlementUncheckedCreateNestedManyWithoutToUserInput
+  }
+
+  export type UserCreateOrConnectWithoutExpenseParticipationsInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutExpenseParticipationsInput, UserUncheckedCreateWithoutExpenseParticipationsInput>
+  }
+
+  export type ExpenseUpsertWithoutParticipantsInput = {
+    update: XOR<ExpenseUpdateWithoutParticipantsInput, ExpenseUncheckedUpdateWithoutParticipantsInput>
+    create: XOR<ExpenseCreateWithoutParticipantsInput, ExpenseUncheckedCreateWithoutParticipantsInput>
+    where?: ExpenseWhereInput
+  }
+
+  export type ExpenseUpdateToOneWithWhereWithoutParticipantsInput = {
+    where?: ExpenseWhereInput
+    data: XOR<ExpenseUpdateWithoutParticipantsInput, ExpenseUncheckedUpdateWithoutParticipantsInput>
+  }
+
+  export type ExpenseUpdateWithoutParticipantsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdBy?: StringFieldUpdateOperationsInput | string
+    room?: RoomUpdateOneRequiredWithoutExpensesNestedInput
+    round?: RoundUpdateOneRequiredWithoutExpensesNestedInput
+    payer?: UserUpdateOneRequiredWithoutExpensesNestedInput
+  }
+
+  export type ExpenseUncheckedUpdateWithoutParticipantsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    roomId?: StringFieldUpdateOperationsInput | string
+    roundId?: StringFieldUpdateOperationsInput | string
+    payerId?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdBy?: StringFieldUpdateOperationsInput | string
+  }
+
+  export type UserUpsertWithoutExpenseParticipationsInput = {
+    update: XOR<UserUpdateWithoutExpenseParticipationsInput, UserUncheckedUpdateWithoutExpenseParticipationsInput>
+    create: XOR<UserCreateWithoutExpenseParticipationsInput, UserUncheckedCreateWithoutExpenseParticipationsInput>
+    where?: UserWhereInput
+  }
+
+  export type UserUpdateToOneWithWhereWithoutExpenseParticipationsInput = {
+    where?: UserWhereInput
+    data: XOR<UserUpdateWithoutExpenseParticipationsInput, UserUncheckedUpdateWithoutExpenseParticipationsInput>
+  }
+
+  export type UserUpdateWithoutExpenseParticipationsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: StringFieldUpdateOperationsInput | string
+    password?: StringFieldUpdateOperationsInput | string
+    image?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    memberships?: MembershipUpdateManyWithoutUserNestedInput
+    expenses?: ExpenseUpdateManyWithoutPayerNestedInput
+    settlementsFrom?: SettlementUpdateManyWithoutFromUserNestedInput
+    settlementsTo?: SettlementUpdateManyWithoutToUserNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutExpenseParticipationsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: StringFieldUpdateOperationsInput | string
+    password?: StringFieldUpdateOperationsInput | string
+    image?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    memberships?: MembershipUncheckedUpdateManyWithoutUserNestedInput
+    expenses?: ExpenseUncheckedUpdateManyWithoutPayerNestedInput
     settlementsFrom?: SettlementUncheckedUpdateManyWithoutFromUserNestedInput
     settlementsTo?: SettlementUncheckedUpdateManyWithoutToUserNestedInput
   }
@@ -11470,6 +13188,7 @@ export namespace Prisma {
     createdAt?: Date | string
     memberships?: MembershipCreateNestedManyWithoutUserInput
     expenses?: ExpenseCreateNestedManyWithoutPayerInput
+    expenseParticipations?: ExpenseParticipantCreateNestedManyWithoutUserInput
     settlementsTo?: SettlementCreateNestedManyWithoutToUserInput
   }
 
@@ -11482,6 +13201,7 @@ export namespace Prisma {
     createdAt?: Date | string
     memberships?: MembershipUncheckedCreateNestedManyWithoutUserInput
     expenses?: ExpenseUncheckedCreateNestedManyWithoutPayerInput
+    expenseParticipations?: ExpenseParticipantUncheckedCreateNestedManyWithoutUserInput
     settlementsTo?: SettlementUncheckedCreateNestedManyWithoutToUserInput
   }
 
@@ -11499,6 +13219,7 @@ export namespace Prisma {
     createdAt?: Date | string
     memberships?: MembershipCreateNestedManyWithoutUserInput
     expenses?: ExpenseCreateNestedManyWithoutPayerInput
+    expenseParticipations?: ExpenseParticipantCreateNestedManyWithoutUserInput
     settlementsFrom?: SettlementCreateNestedManyWithoutFromUserInput
   }
 
@@ -11511,6 +13232,7 @@ export namespace Prisma {
     createdAt?: Date | string
     memberships?: MembershipUncheckedCreateNestedManyWithoutUserInput
     expenses?: ExpenseUncheckedCreateNestedManyWithoutPayerInput
+    expenseParticipations?: ExpenseParticipantUncheckedCreateNestedManyWithoutUserInput
     settlementsFrom?: SettlementUncheckedCreateNestedManyWithoutFromUserInput
   }
 
@@ -11597,6 +13319,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     memberships?: MembershipUpdateManyWithoutUserNestedInput
     expenses?: ExpenseUpdateManyWithoutPayerNestedInput
+    expenseParticipations?: ExpenseParticipantUpdateManyWithoutUserNestedInput
     settlementsTo?: SettlementUpdateManyWithoutToUserNestedInput
   }
 
@@ -11609,6 +13332,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     memberships?: MembershipUncheckedUpdateManyWithoutUserNestedInput
     expenses?: ExpenseUncheckedUpdateManyWithoutPayerNestedInput
+    expenseParticipations?: ExpenseParticipantUncheckedUpdateManyWithoutUserNestedInput
     settlementsTo?: SettlementUncheckedUpdateManyWithoutToUserNestedInput
   }
 
@@ -11632,6 +13356,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     memberships?: MembershipUpdateManyWithoutUserNestedInput
     expenses?: ExpenseUpdateManyWithoutPayerNestedInput
+    expenseParticipations?: ExpenseParticipantUpdateManyWithoutUserNestedInput
     settlementsFrom?: SettlementUpdateManyWithoutFromUserNestedInput
   }
 
@@ -11644,6 +13369,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     memberships?: MembershipUncheckedUpdateManyWithoutUserNestedInput
     expenses?: ExpenseUncheckedUpdateManyWithoutPayerNestedInput
+    expenseParticipations?: ExpenseParticipantUncheckedUpdateManyWithoutUserNestedInput
     settlementsFrom?: SettlementUncheckedUpdateManyWithoutFromUserNestedInput
   }
 
@@ -11663,6 +13389,11 @@ export namespace Prisma {
     notes?: string | null
     createdAt?: Date | string
     createdBy: string
+  }
+
+  export type ExpenseParticipantCreateManyUserInput = {
+    id?: string
+    expenseId: string
   }
 
   export type SettlementCreateManyFromUserInput = {
@@ -11715,6 +13446,7 @@ export namespace Prisma {
     createdBy?: StringFieldUpdateOperationsInput | string
     room?: RoomUpdateOneRequiredWithoutExpensesNestedInput
     round?: RoundUpdateOneRequiredWithoutExpensesNestedInput
+    participants?: ExpenseParticipantUpdateManyWithoutExpenseNestedInput
   }
 
   export type ExpenseUncheckedUpdateWithoutPayerInput = {
@@ -11726,6 +13458,7 @@ export namespace Prisma {
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     createdBy?: StringFieldUpdateOperationsInput | string
+    participants?: ExpenseParticipantUncheckedUpdateManyWithoutExpenseNestedInput
   }
 
   export type ExpenseUncheckedUpdateManyWithoutPayerInput = {
@@ -11737,6 +13470,21 @@ export namespace Prisma {
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     createdBy?: StringFieldUpdateOperationsInput | string
+  }
+
+  export type ExpenseParticipantUpdateWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    expense?: ExpenseUpdateOneRequiredWithoutParticipantsNestedInput
+  }
+
+  export type ExpenseParticipantUncheckedUpdateWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    expenseId?: StringFieldUpdateOperationsInput | string
+  }
+
+  export type ExpenseParticipantUncheckedUpdateManyWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    expenseId?: StringFieldUpdateOperationsInput | string
   }
 
   export type SettlementUpdateWithoutFromUserInput = {
@@ -11864,6 +13612,7 @@ export namespace Prisma {
     createdBy?: StringFieldUpdateOperationsInput | string
     round?: RoundUpdateOneRequiredWithoutExpensesNestedInput
     payer?: UserUpdateOneRequiredWithoutExpensesNestedInput
+    participants?: ExpenseParticipantUpdateManyWithoutExpenseNestedInput
   }
 
   export type ExpenseUncheckedUpdateWithoutRoomInput = {
@@ -11875,6 +13624,7 @@ export namespace Prisma {
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     createdBy?: StringFieldUpdateOperationsInput | string
+    participants?: ExpenseParticipantUncheckedUpdateManyWithoutExpenseNestedInput
   }
 
   export type ExpenseUncheckedUpdateManyWithoutRoomInput = {
@@ -11973,6 +13723,7 @@ export namespace Prisma {
     createdBy?: StringFieldUpdateOperationsInput | string
     room?: RoomUpdateOneRequiredWithoutExpensesNestedInput
     payer?: UserUpdateOneRequiredWithoutExpensesNestedInput
+    participants?: ExpenseParticipantUpdateManyWithoutExpenseNestedInput
   }
 
   export type ExpenseUncheckedUpdateWithoutRoundInput = {
@@ -11984,6 +13735,7 @@ export namespace Prisma {
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     createdBy?: StringFieldUpdateOperationsInput | string
+    participants?: ExpenseParticipantUncheckedUpdateManyWithoutExpenseNestedInput
   }
 
   export type ExpenseUncheckedUpdateManyWithoutRoundInput = {
@@ -12025,6 +13777,26 @@ export namespace Prisma {
     amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     status?: EnumSettlementStatusFieldUpdateOperationsInput | $Enums.SettlementStatus
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ExpenseParticipantCreateManyExpenseInput = {
+    id?: string
+    userId: string
+  }
+
+  export type ExpenseParticipantUpdateWithoutExpenseInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    user?: UserUpdateOneRequiredWithoutExpenseParticipationsNestedInput
+  }
+
+  export type ExpenseParticipantUncheckedUpdateWithoutExpenseInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+  }
+
+  export type ExpenseParticipantUncheckedUpdateManyWithoutExpenseInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
   }
 
 

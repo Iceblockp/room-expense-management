@@ -20,7 +20,14 @@ export async function GET(request: NextRequest, { params }: { params: { roomId: 
           where: { status: "OPEN" },
           include: {
             expenses: {
-              include: { payer: true },
+              include: {
+                payer: true,
+                participants: {
+                  include: {
+                    user: { select: { id: true, name: true, email: true, image: true } },
+                  },
+                },
+              },
               orderBy: { createdAt: "desc" },
             },
             _count: {

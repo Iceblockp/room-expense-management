@@ -25,7 +25,8 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Edit, Trash2, User } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 import { useAuth } from "@/components/auth-provider"
-import { formatMMK } from "@/lib/utils"
+import { ParticipantPicker } from "@/components/participant-picker"
+import { formatMMK, splitEquallyNumber } from "@/lib/utils"
 
 interface Expense {
   id: string
@@ -40,6 +41,14 @@ interface Expense {
     email: string
     image?: string
   }
+  participants?: Array<{
+    user: {
+      id: string
+      name: string
+      email: string
+      image?: string
+    }
+  }>
 }
 
 interface Member {
@@ -65,6 +74,7 @@ export function ExpenseList({ expenses, members, onExpenseUpdated }: ExpenseList
   const [amount, setAmount] = useState("")
   const [payerId, setPayerId] = useState("")
   const [notes, setNotes] = useState("")
+  const [participantIds, setParticipantIds] = useState<string[]>([])
   const [isLoading, setIsLoading] = useState(false)
   const { toast } = useToast()
 
@@ -74,6 +84,12 @@ export function ExpenseList({ expenses, members, onExpenseUpdated }: ExpenseList
     setAmount(expense.amount)
     setPayerId(expense.payer.id)
     setNotes(expense.notes || "")
+    // Expenses predating selectable splits were shared by the whole room
+    setParticipantIds(
+      expense.participants?.length
+        ? expense.participants.map((participant) => participant.user.id)
+        : members.map((member) => member.user.id),
+    )
   }
 
   const closeEditDialog = () => {
@@ -82,6 +98,7 @@ export function ExpenseList({ expenses, members, onExpenseUpdated }: ExpenseList
     setAmount("")
     setPayerId("")
     setNotes("")
+    setParticipantIds([])
   }
 
   const handleUpdate = async (e: React.FormEvent) => {
@@ -92,6 +109,15 @@ export function ExpenseList({ expenses, members, onExpenseUpdated }: ExpenseList
       toast({
         title: "Error",
         description: "Please fill in all required fields",
+        variant: "destructive",
+      })
+      return
+    }
+
+    if (participantIds.length === 0) {
+      toast({
+        title: "Error",
+        description: "Select at least one person to share this expense",
         variant: "destructive",
       })
       return
@@ -114,6 +140,7 @@ export function ExpenseList({ expenses, members, onExpenseUpdated }: ExpenseList
         amount: amountNum,
         payerId,
         notes: notes.trim() || undefined,
+        participantIds,
       })
 
       closeEditDialog()
@@ -174,6 +201,18 @@ export function ExpenseList({ expenses, members, onExpenseUpdated }: ExpenseList
         {expenses.map((expense) => {
           const canEdit = user?.id === expense.createdBy
 
+          // Expenses predating selectable splits were shared by the whole room
+          const sharedBy = expense.participants?.length
+            ? expense.participants.map((participant) => participant.user)
+            : members.map((member) => member.user)
+          const isSharedByEveryone = sharedBy.length === members.length
+          const yourShare = user
+            ? splitEquallyNumber(
+                Number.parseFloat(expense.amount),
+                sharedBy.map((participant) => participant.id),
+              )[user.id]
+            : undefined
+
           return (
             <Card key={expense.id}>
               <CardContent className="p-4">
@@ -198,12 +237,26 @@ export function ExpenseList({ expenses, members, onExpenseUpdated }: ExpenseList
                       <span>{new Date(expense.createdAt).toLocaleDateString()}</span>
                     </div>
 
+                    <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+                      <Badge variant={isSharedByEveryone ? "outline" : "secondary"}>
+                        {isSharedByEveryone
+                          ? `Split between everyone (${sharedBy.length})`
+                          : `Split between ${sharedBy.length} of ${members.length}`}
+                      </Badge>
+                      {!isSharedByEveryone && (
+                        <span className="text-xs">{sharedBy.map((participant) => participant.name).join(", ")}</span>
+                      )}
+                    </div>
+
                     {expense.notes && <p className="text-sm text-muted-foreground mt-2">{expense.notes}</p>}
                   </div>
 
                   <div className="flex items-center gap-2">
                     <div className="text-right mr-4">
                       <p className="text-lg font-semibold">{formatMMK(Number.parseFloat(expense.amount))}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {yourShare !== undefined ? `Your share ${formatMMK(yourShare)}` : "Not your share"}
+                      </p>
                     </div>
 
                     {canEdit && (
@@ -272,6 +325,15 @@ export function ExpenseList({ expenses, members, onExpenseUpdated }: ExpenseList
                 </SelectContent>
               </Select>
             </div>
+
+            <ParticipantPicker
+              members={members}
+              selectedIds={participantIds}
+              onChange={setParticipantIds}
+              amount={Number.parseFloat(amount) || 0}
+              currentUserId={user?.id}
+              idPrefix="edit-expense"
+            />
 
             <div className="space-y-2">
               <Label htmlFor="edit-notes">Notes (Optional)</Label>

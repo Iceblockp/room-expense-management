@@ -2,12 +2,13 @@ import { type NextRequest, NextResponse } from "next/server"
 import { requireAuth, requireRoomMembership } from "@/lib/auth-utils"
 import { prisma } from "@/lib/prisma"
 import { Decimal } from "@prisma/client/runtime/library"
+import { ParticipantValidationError, resolveParticipantIds } from "@/lib/expense-participants"
 
 export async function PUT(request: NextRequest, { params }: { params: { expenseId: string } }) {
   try {
     const user = await requireAuth()
     const { expenseId } = params
-    const { title, amount, payerId, notes } = await request.json()
+    const { title, amount, payerId, notes, participantIds } = await request.json()
 
     const expense = await prisma.expense.findUnique({
       where: { id: expenseId },
@@ -35,6 +36,10 @@ export async function PUT(request: NextRequest, { params }: { params: { expenseI
       await requireRoomMembership(payerId, expense.roomId)
     }
 
+    // Leaving participantIds out keeps the existing split untouched
+    const finalParticipantIds =
+      participantIds === undefined ? undefined : await resolveParticipantIds(expense.roomId, participantIds)
+
     const updatedExpense = await prisma.expense.update({
       where: { id: expenseId },
       data: {
@@ -42,14 +47,28 @@ export async function PUT(request: NextRequest, { params }: { params: { expenseI
         ...(amount && { amount: new Decimal(amount) }),
         ...(payerId && { payerId }),
         ...(notes !== undefined && { notes }),
+        ...(finalParticipantIds && {
+          participants: {
+            deleteMany: {},
+            create: finalParticipantIds.map((userId) => ({ userId })),
+          },
+        }),
       },
       include: {
         payer: true,
+        participants: {
+          include: {
+            user: { select: { id: true, name: true, email: true, image: true } },
+          },
+        },
       },
     })
 
     return NextResponse.json({ expense: updatedExpense })
   } catch (error) {
+    if (error instanceof ParticipantValidationError) {
+      return NextResponse.json({ message: error.message }, { status: 400 })
+    }
     console.error("Update expense error:", error)
     return NextResponse.json({ message: "Internal server error" }, { status: 500 })
   }

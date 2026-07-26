@@ -163,6 +163,12 @@ exports.Prisma.ExpenseScalarFieldEnum = {
   createdBy: 'createdBy'
 };
 
+exports.Prisma.ExpenseParticipantScalarFieldEnum = {
+  id: 'id',
+  expenseId: 'expenseId',
+  userId: 'userId'
+};
+
 exports.Prisma.SettlementScalarFieldEnum = {
   id: 'id',
   roomId: 'roomId',
@@ -210,6 +216,7 @@ exports.Prisma.ModelName = {
   Membership: 'Membership',
   Round: 'Round',
   Expense: 'Expense',
+  ExpenseParticipant: 'ExpenseParticipant',
   Settlement: 'Settlement'
 };
 
