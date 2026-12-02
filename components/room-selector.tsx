@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -45,9 +45,11 @@ export function RoomSelector({ selectedRoomId, onRoomSelect }: RoomSelectorProps
   const rooms = roomsData?.rooms?.map((membership: any) => membership.room) || []
 
   // Auto-select first room if none selected
-  if (!selectedRoomId && rooms.length > 0) {
-    onRoomSelect(rooms[0].id)
-  }
+  useEffect(() => {
+    if (!selectedRoomId && rooms.length > 0) {
+      onRoomSelect(rooms[0].id)
+    }
+  }, [selectedRoomId, rooms, onRoomSelect])
 
   const createRoom = async () => {
     if (!newRoomName.trim()) return
@@ -150,36 +152,67 @@ export function RoomSelector({ selectedRoomId, onRoomSelect }: RoomSelectorProps
           </CardContent>
         </Card>
       ) : (
-        <div className="grid gap-3">
-          {rooms.map((room: Room) => (
-            <Card
-              key={room.id}
-              className={`cursor-pointer transition-colors ${
-                selectedRoomId === room.id ? "ring-2 ring-primary" : "hover:bg-accent"
-              }`}
-              onClick={() => onRoomSelect(room.id)}
-            >
-              <CardContent className="p-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h3 className="font-medium">{room.name}</h3>
-                    <p className="text-sm text-muted-foreground">Room ID: {room.id}</p>
+        <>
+          {/* Mobile horizontal room switcher */}
+          <div className="flex lg:hidden gap-2 overflow-x-auto pb-1 -mx-1 px-1">
+            {rooms.map((room: Room) => {
+              const isSelected = selectedRoomId === room.id
+              return (
+                <button
+                  key={room.id}
+                  type="button"
+                  onClick={() => onRoomSelect(room.id)}
+                  className={`shrink-0 flex items-center gap-2 px-3.5 py-2 rounded-full border text-sm font-medium transition-colors min-h-[40px] ${
+                    isSelected
+                      ? "bg-primary text-primary-foreground border-primary"
+                      : "bg-card text-foreground hover:bg-accent"
+                  }`}
+                >
+                  <span className="max-w-[140px] truncate">{room.name}</span>
+                  <span
+                    className={`text-xs px-1.5 py-0.5 rounded-full ${
+                      isSelected ? "bg-primary-foreground/20 text-primary-foreground" : "bg-muted text-muted-foreground"
+                    }`}
+                  >
+                    {room._count.memberships}
+                  </span>
+                </button>
+              )
+            })}
+          </div>
+
+          {/* Desktop vertical room cards */}
+          <div className="hidden lg:grid gap-3">
+            {rooms.map((room: Room) => (
+              <Card
+                key={room.id}
+                className={`cursor-pointer transition-colors ${
+                  selectedRoomId === room.id ? "ring-2 ring-primary" : "hover:bg-accent"
+                }`}
+                onClick={() => onRoomSelect(room.id)}
+              >
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <h3 className="font-medium truncate">{room.name}</h3>
+                      <p className="text-sm text-muted-foreground truncate">Room ID: {room.id}</p>
+                    </div>
+                    <div className="flex gap-2 shrink-0">
+                      <Badge variant="secondary">
+                        <Users className="h-3 w-3 mr-1" />
+                        {room._count.memberships}
+                      </Badge>
+                      <Badge variant="outline">
+                        <Receipt className="h-3 w-3 mr-1" />
+                        {room._count.expenses}
+                      </Badge>
+                    </div>
                   </div>
-                  <div className="flex gap-2">
-                    <Badge variant="secondary">
-                      <Users className="h-3 w-3 mr-1" />
-                      {room._count.memberships}
-                    </Badge>
-                    <Badge variant="outline">
-                      <Receipt className="h-3 w-3 mr-1" />
-                      {room._count.expenses}
-                    </Badge>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </>
       )}
     </div>
   )

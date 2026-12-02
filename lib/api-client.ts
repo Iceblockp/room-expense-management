@@ -81,6 +81,16 @@ class ApiClient {
     return response.data
   }
 
+  async deleteRoom(roomId: string) {
+    const response = await this.client.delete(`/rooms/${roomId}`)
+    return response.data
+  }
+
+  async kickMember(roomId: string, memberId: string) {
+    const response = await this.client.delete(`/rooms/${roomId}/members/${memberId}`)
+    return response.data
+  }
+
   // Expense methods
   async getExpenses(roomId: string) {
     const response = await this.client.get(`/expenses?roomId=${roomId}`)

@@ -203,7 +203,7 @@ const config = {
       "value": "prisma-client-js"
     },
     "output": {
-      "value": "/Users/kaungzayarmin/Desktop/exp/prisma/prisma/generated",
+      "value": "/Users/kaungzayarmin/Desktop/room-expense/prisma/prisma/generated",
       "fromEnvVar": null
     },
     "config": {
@@ -217,12 +217,11 @@ const config = {
       }
     ],
     "previewFeatures": [],
-    "sourceFilePath": "/Users/kaungzayarmin/Desktop/exp/prisma/schema.prisma",
+    "sourceFilePath": "/Users/kaungzayarmin/Desktop/room-expense/prisma/schema.prisma",
     "isCustomOutput": true
   },
   "relativeEnvPaths": {
-    "rootEnvPath": null,
-    "schemaEnvPath": "../../../.env"
+    "rootEnvPath": null
   },
   "relativePath": "../..",
   "clientVersion": "6.14.0",

@@ -30,12 +30,12 @@ export default function HomePage() {
   }
 
   return (
-    <div className="min-h-screen bg-background">
-      <div className="container mx-auto px-4 py-16">
-        <div className="text-center mb-16">
-          <h1 className="text-4xl font-bold mb-4">Room Expense Manager</h1>
-          <p className="text-xl text-muted-foreground mb-8">Easily manage shared expenses with your roommates</p>
-          <div className="flex gap-4 justify-center">
+    <div className="min-h-dvh bg-background">
+      <div className="container mx-auto px-4 py-12 sm:py-16">
+        <div className="text-center mb-12 sm:mb-16">
+          <h1 className="font-bold mb-4 [font-size:clamp(1.75rem,1.2rem+2.5vw,2.5rem)]">Room Expense Manager</h1>
+          <p className="text-base sm:text-xl text-muted-foreground mb-8">Easily manage shared expenses with your roommates</p>
+          <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center max-w-xs sm:max-w-none mx-auto">
             <Button asChild size="lg">
               <Link href="/auth/signup">Get Started</Link>
             </Button>

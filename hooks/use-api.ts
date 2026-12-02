@@ -75,6 +75,55 @@ export function useJoinRoom() {
   })
 }
 
+export function useDeleteRoom() {
+  const queryClient = useQueryClient()
+  const { toast } = useToast()
+
+  return useMutation({
+    mutationFn: (roomId: string) => apiClient.deleteRoom(roomId),
+    onSuccess: (_, roomId) => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.rooms })
+      queryClient.removeQueries({ queryKey: queryKeys.room(roomId) })
+      toast({
+        title: "Room deleted",
+        description: "The room and all its data have been deleted",
+      })
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.response?.data?.message || "Failed to delete room",
+        variant: "destructive",
+      })
+    },
+  })
+}
+
+export function useKickMember() {
+  const queryClient = useQueryClient()
+  const { toast } = useToast()
+
+  return useMutation({
+    mutationFn: ({ roomId, memberId }: { roomId: string; memberId: string }) =>
+      apiClient.kickMember(roomId, memberId),
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.rooms })
+      queryClient.invalidateQueries({ queryKey: queryKeys.room(variables.roomId) })
+      toast({
+        title: "Member removed",
+        description: "The member has been removed from the room",
+      })
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.response?.data?.message || "Failed to remove member",
+        variant: "destructive",
+      })
+    },
+  })
+}
+
 // Expense hooks
 export function useExpenses(roomId: string) {
   return useQuery({

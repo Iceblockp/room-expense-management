@@ -3,14 +3,25 @@ import { useState, useEffect } from "react"
 import { AuthGuard } from "@/components/auth-guard"
 import { Navigation } from "@/components/navigation"
 import { RoomSelector } from "@/components/room-selector"
-import { LoadingSpinner } from "@/components/loading-spinner"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Alert, AlertDescription } from "@/components/ui/alert"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { Users, Receipt, Banknote, AlertTriangle } from "lucide-react"
+import { Users, Receipt, Banknote, AlertTriangle, Trash2, UserMinus } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
+import { useAuth } from "@/components/auth-provider"
+import { useDeleteRoom, useKickMember } from "@/hooks/use-api"
 import { apiClient } from "@/lib/api-client"
 import { formatMMK, splitEquallyNumber } from "@/lib/utils"
 
@@ -63,12 +74,16 @@ interface Room {
 }
 
 export default function DashboardPage() {
+  const { user } = useAuth()
   const [selectedRoomId, setSelectedRoomId] = useState<string>("")
   const [roomData, setRoomData] = useState<Room | null>(null)
   const [isLoading, setIsLoading] = useState(false)
   const [balances, setBalances] = useState<Record<string, number>>({})
+  const [showDeleteRoomDialog, setShowDeleteRoomDialog] = useState(false)
+  const [kickingMember, setKickingMember] = useState<Membership | null>(null)
   const { toast } = useToast()
-  const [status, setStatus] = useState<string>("idle")
+  const deleteRoomMutation = useDeleteRoom()
+  const kickMemberMutation = useKickMember()
 
   useEffect(() => {
     if (selectedRoomId) {
@@ -79,15 +94,12 @@ export default function DashboardPage() {
   const fetchRoomData = async () => {
     if (!selectedRoomId) return
 
-    setStatus("loading")
     setIsLoading(true)
     try {
       const data = await apiClient.getRoom(selectedRoomId)
       setRoomData(data.room)
       calculateBalances(data.room)
-      setStatus("success")
     } catch (error) {
-      setStatus("error")
       toast({
         title: "Error",
         description: "Failed to load room data",
@@ -152,24 +164,44 @@ export default function DashboardPage() {
     }
   }
 
+  const handleDeleteRoom = async () => {
+    if (!selectedRoomId) return
+    try {
+      await deleteRoomMutation.mutateAsync(selectedRoomId)
+      setShowDeleteRoomDialog(false)
+      setSelectedRoomId("")
+      setRoomData(null)
+      setBalances({})
+    } catch {
+      // Error toast is handled in useDeleteRoom
+    }
+  }
+
+  const handleKickMember = async () => {
+    if (!selectedRoomId || !kickingMember) return
+    try {
+      await kickMemberMutation.mutateAsync({
+        roomId: selectedRoomId,
+        memberId: kickingMember.id,
+      })
+      setKickingMember(null)
+      await fetchRoomData()
+    } catch {
+      // Error toast is handled in useKickMember
+    }
+  }
+
   const currentRound = roomData?.rounds?.[0]
   const totalExpenses = currentRound?.expenses.reduce((sum, expense) => sum + Number.parseFloat(expense.amount), 0) || 0
   const shouldClearRound = totalExpenses > 0 && Object.values(balances).some((balance) => Math.abs(balance) > 0.01)
-
-  if (status === "loading") {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <LoadingSpinner size="lg" />
-      </div>
-    )
-  }
+  const isAdmin = roomData?.memberships.find((m) => m.user.id === user?.id)?.role === "ADMIN"
 
   return (
     <AuthGuard>
-      <div className="min-h-screen bg-background">
+      <div className="min-h-dvh bg-background">
         <Navigation />
-        <div className="container mx-auto px-4 py-8">
-          <div className="grid lg:grid-cols-4 gap-8">
+        <div className="container mx-auto px-4 py-6 pb-24 md:py-8 md:pb-8">
+          <div className="grid lg:grid-cols-4 gap-6 lg:gap-8">
             {/* Room Selector Sidebar */}
             <div className="lg:col-span-1">
               <RoomSelector selectedRoomId={selectedRoomId} onRoomSelect={setSelectedRoomId} />
@@ -195,12 +227,29 @@ export default function DashboardPage() {
               ) : roomData ? (
                 <div className="space-y-6">
                   {/* Room Header */}
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <h1 className="text-2xl font-bold">{roomData.name}</h1>
-                      <p className="text-muted-foreground">Room ID: {roomData.id}</p>
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <div className="min-w-0">
+                      <h1 className="text-2xl font-bold truncate">{roomData.name}</h1>
+                      <p className="text-xs sm:text-sm text-muted-foreground break-all">Room ID: {roomData.id}</p>
                     </div>
-                    {shouldClearRound && <Button onClick={generateSettlements}>Generate Settlements</Button>}
+                    <div className="flex flex-wrap items-center gap-2">
+                      {shouldClearRound && (
+                        <Button size="sm" className="h-10 sm:h-9" onClick={generateSettlements}>
+                          Generate Settlements
+                        </Button>
+                      )}
+                      {isAdmin && (
+                        <Button
+                          variant="destructive"
+                          size="sm"
+                          className="h-10 sm:h-9"
+                          onClick={() => setShowDeleteRoomDialog(true)}
+                        >
+                          <Trash2 className="h-4 w-4 mr-1.5" />
+                          Delete Room
+                        </Button>
+                      )}
+                    </div>
                   </div>
 
                   {/* Alerts */}
@@ -214,7 +263,7 @@ export default function DashboardPage() {
                   )}
 
                   {/* Stats Cards */}
-                  <div className="grid md:grid-cols-3 gap-4">
+                  <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4">
                     <Card>
                       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                         <CardTitle className="text-sm font-medium">Total Members</CardTitle>
@@ -262,44 +311,56 @@ export default function DashboardPage() {
                           return (
                             <div
                               key={membership.id}
-                              className="flex items-center justify-between p-3 rounded-lg border"
+                              className="flex items-center justify-between gap-3 p-3 rounded-lg border"
                             >
-                              <div className="flex items-center gap-3">
-                                <Avatar className="h-8 w-8">
+                              <div className="flex items-center gap-3 min-w-0">
+                                <Avatar className="h-9 w-9 shrink-0">
                                   <AvatarImage src={membership.user.image || ""} alt={membership.user.name} />
                                   <AvatarFallback>
                                     <Users className="h-4 w-4" />
                                   </AvatarFallback>
                                 </Avatar>
-                                <div>
-                                  <div className="flex items-center gap-2">
-                                    <p className="font-medium">{membership.user.name}</p>
+                                <div className="min-w-0">
+                                  <div className="flex items-center gap-2 flex-wrap">
+                                    <p className="font-medium truncate">{membership.user.name}</p>
                                     {membership.role === "ADMIN" && (
-                                      <Badge variant="secondary">
-                                        <Users className="h-3 w-3 mr-1" />
+                                      <Badge variant="secondary" className="shrink-0">
                                         Admin
                                       </Badge>
                                     )}
                                   </div>
-                                  <p className="text-sm text-muted-foreground">{membership.user.email}</p>
+                                  <p className="text-sm text-muted-foreground truncate">{membership.user.email}</p>
                                 </div>
                               </div>
-                              <div className="text-right">
-                                <p
-                                  className={`font-medium ${
-                                    isPositive
-                                      ? "text-green-600"
-                                      : isNegative
-                                        ? "text-red-600"
-                                        : "text-muted-foreground"
-                                  }`}
-                                >
-                                  {isPositive ? "+" : ""}
-                                  {formatMMK(balance)}
-                                </p>
-                                <p className="text-xs text-muted-foreground">
-                                  {isPositive ? "Overpaid" : isNegative ? "Owes" : "Even"}
-                                </p>
+                              <div className="flex items-center gap-2 shrink-0">
+                                <div className="text-right">
+                                  <p
+                                    className={`font-medium text-sm sm:text-base ${
+                                      isPositive
+                                        ? "text-green-600"
+                                        : isNegative
+                                          ? "text-red-600"
+                                          : "text-muted-foreground"
+                                    }`}
+                                  >
+                                    {isPositive ? "+" : ""}
+                                    {formatMMK(balance)}
+                                  </p>
+                                  <p className="text-xs text-muted-foreground">
+                                    {isPositive ? "Overpaid" : isNegative ? "Owes" : "Even"}
+                                  </p>
+                                </div>
+                                {isAdmin && membership.user.id !== user?.id && (
+                                  <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    className="h-10 w-10 text-destructive hover:text-destructive hover:bg-destructive/10"
+                                    aria-label={`Remove ${membership.user.name} from room`}
+                                    onClick={() => setKickingMember(membership)}
+                                  >
+                                    <UserMinus className="h-4 w-4" />
+                                  </Button>
+                                )}
                               </div>
                             </div>
                           )
@@ -309,7 +370,7 @@ export default function DashboardPage() {
                   </Card>
 
                   {/* Recent Expenses */}
-                  {currentRound?.expenses.length > 0 && (
+                  {(currentRound?.expenses.length ?? 0) > 0 && currentRound && (
                     <Card>
                       <CardHeader>
                         <CardTitle>Recent Expenses</CardTitle>
@@ -344,6 +405,72 @@ export default function DashboardPage() {
           </div>
         </div>
       </div>
+
+      {/* Delete Room Confirmation */}
+      <AlertDialog open={showDeleteRoomDialog} onOpenChange={setShowDeleteRoomDialog}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete &ldquo;{roomData?.name}&rdquo;?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This will permanently delete the room along with all its members, expenses, rounds, and settlements. This
+              action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel autoFocus disabled={deleteRoomMutation.isPending}>
+              Cancel
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={(e) => {
+                e.preventDefault()
+                handleDeleteRoom()
+              }}
+              disabled={deleteRoomMutation.isPending}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {deleteRoomMutation.isPending ? "Deleting..." : "Delete Room"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* Kick Member Confirmation */}
+      <AlertDialog open={!!kickingMember} onOpenChange={(open) => !open && setKickingMember(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Remove {kickingMember?.user.name}?</AlertDialogTitle>
+            <AlertDialogDescription>
+              {kickingMember && Math.abs(balances[kickingMember.user.id] || 0) > 0.01 ? (
+                <>
+                  This member currently has a non-zero balance (
+                  {formatMMK(balances[kickingMember.user.id] || 0)}) in the active round. Existing expense splits will
+                  be preserved, but they will no longer have access to this room.
+                </>
+              ) : (
+                <>
+                  They will lose access to this room and its expenses. Existing expense splits they participated in
+                  will be preserved.
+                </>
+              )}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel autoFocus disabled={kickMemberMutation.isPending}>
+              Cancel
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={(e) => {
+                e.preventDefault()
+                handleKickMember()
+              }}
+              disabled={kickMemberMutation.isPending}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {kickMemberMutation.isPending ? "Removing..." : "Remove Member"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </AuthGuard>
   )
 }

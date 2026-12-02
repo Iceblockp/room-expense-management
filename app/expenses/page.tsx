@@ -119,10 +119,10 @@ export default function ExpensesPage() {
 
   return (
     <AuthGuard>
-      <div className="min-h-screen bg-background">
+      <div className="min-h-dvh bg-background">
         <Navigation />
-        <div className="container mx-auto px-4 py-8">
-          <div className="grid lg:grid-cols-4 gap-8">
+        <div className="container mx-auto px-4 py-6 pb-24 md:py-8 md:pb-8">
+          <div className="grid lg:grid-cols-4 gap-6 lg:gap-8">
             {/* Room Selector Sidebar */}
             <div className="lg:col-span-1">
               <RoomSelector selectedRoomId={selectedRoomId} onRoomSelect={setSelectedRoomId} />
@@ -143,10 +143,10 @@ export default function ExpensesPage() {
               ) : (
                 <div className="space-y-6">
                   {/* Header */}
-                  <div className="flex items-center justify-between">
-                    <div>
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <div className="min-w-0">
                       <h1 className="text-2xl font-bold">Expenses</h1>
-                      <p className="text-muted-foreground">{roomData?.name} • Current Round</p>
+                      <p className="text-sm text-muted-foreground truncate">{roomData?.name} • Current Round</p>
                     </div>
                     {roomData && (
                       <ExpenseForm
@@ -158,7 +158,7 @@ export default function ExpensesPage() {
                   </div>
 
                   {/* Stats Cards */}
-                  <div className="grid md:grid-cols-3 gap-4">
+                  <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4">
                     <Card>
                       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                         <CardTitle className="text-sm font-medium">Total Expenses</CardTitle>

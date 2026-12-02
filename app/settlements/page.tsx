@@ -173,10 +173,10 @@ export default function SettlementsPage() {
 
   return (
     <AuthGuard>
-      <div className="min-h-screen bg-background">
+      <div className="min-h-dvh bg-background">
         <Navigation />
-        <div className="container mx-auto px-4 py-8">
-          <div className="grid lg:grid-cols-4 gap-8">
+        <div className="container mx-auto px-4 py-6 pb-24 md:py-8 md:pb-8">
+          <div className="grid lg:grid-cols-4 gap-6 lg:gap-8">
             {/* Room Selector Sidebar */}
             <div className="lg:col-span-1">
               <RoomSelector selectedRoomId={selectedRoomId} onRoomSelect={setSelectedRoomId} />
@@ -197,19 +197,19 @@ export default function SettlementsPage() {
               ) : (
                 <div className="space-y-6">
                   {/* Header */}
-                  <div className="flex items-center justify-between">
-                    <div>
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <div className="min-w-0">
                       <h1 className="text-2xl font-bold">Settlements</h1>
-                      <p className="text-muted-foreground">{roomData?.name} • Current Round</p>
+                      <p className="text-sm text-muted-foreground truncate">{roomData?.name} • Current Round</p>
                     </div>
                     {isAdmin && (
-                      <div className="flex gap-2">
+                      <div className="flex flex-wrap gap-2">
                         {settlements.length === 0 && (
-                          <Button onClick={generateSettlements} disabled={isGenerating}>
+                          <Button size="sm" className="h-10 sm:h-9" onClick={generateSettlements} disabled={isGenerating}>
                             {isGenerating ? "Generating..." : "Generate Settlements"}
                           </Button>
                         )}
-                        <Button variant="outline" onClick={() => setShowClearDialog(true)} disabled={isClearing}>
+                        <Button variant="outline" size="sm" className="h-10 sm:h-9" onClick={() => setShowClearDialog(true)} disabled={isClearing}>
                           {isClearing ? "Clearing..." : "Confirm All & Start New Round"}
                         </Button>
                       </div>
@@ -237,7 +237,7 @@ export default function SettlementsPage() {
                   )}
 
                   {/* Stats Cards */}
-                  <div className="grid md:grid-cols-3 gap-4">
+                  <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4">
                     <Card>
                       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                         <CardTitle className="text-sm font-medium">Total Settlements</CardTitle>
